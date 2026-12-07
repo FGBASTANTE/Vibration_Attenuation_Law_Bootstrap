@@ -216,7 +216,7 @@ La app se adapta a pantallas de móvil y al modo oscuro del sistema.
 
 Con $x = \log_{10} SD$ e $y = \log_{10} PPV$, el modelo es lineal con error normal, es decir, PPV lognormal:
 
-$$y = a + b\,x + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2), \qquad K = 10^{a}, \quad \alpha = -b$$
+$$y = a + b\ x + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2), \qquad K = 10^{a}, \quad \alpha = -b$$
 
 Se ajusta por mínimos cuadrados. Llamamos $s$ a la desviación típica residual, con $n-2$ grados de libertad, y $\hat y(x)$ a la ley media.
 
@@ -243,9 +243,9 @@ Por defecto la app usa nc = 95 % y p = 90 %.
 
 Con $h(x) = \frac{1}{n} + \frac{(x-\bar x)^2}{S_{xx}}$:
 
-$$L_{pred}(x) = \hat y(x) + t_{nc,\,n-2}\; s\,\sqrt{1+h}$$
+$$L_{pred}(x) = \hat y(x) + t_{nc,\ n-2}\  s\ \sqrt{1+h}$$
 
-$$L_{tol}(x) = \hat y(x) + t'_{nc}\!\left(n-2,\ \delta\right) s\,\sqrt{h}, \qquad \delta = \frac{z_p}{\sqrt{h}}$$
+$$L_{tol}(x) = \hat y(x) + t'_{nc}\left(n-2,\ \delta\right) s\ \sqrt{h}, \qquad \delta = \frac{z_p}{\sqrt{h}}$$
 
 Aquí $t'$ es el cuantil de la **t de Student no central** y $z_p$ el cuantil p de la normal estándar. Es el factor de tolerancia exacto para regresión lineal en un punto x. La app calcula la t no central por integración numérica sobre la distribución χ, y concuerda con `scipy.special.nctdtrit` con un error menor de 1e-8.
 
@@ -255,28 +255,28 @@ Se hacen B réplicas **por pares**: se remuestrean registros (x, y) con reemplaz
 
 **Predicción.** El error de un registro nuevo se aproxima por
 
-$$e^{*} = \big(\hat y(x) - \hat y_b(x)\big) + \tilde r_j,$$
+$$e^{\ast} = \big(\hat y(x) - \hat y_b(x)\big) + \tilde r_j,$$
 
-que suma la incertidumbre de la recta y la dispersión de un registro. Aquí $\tilde r_j = r_j/\sqrt{1-h_j}$ son los residuos corregidos por apalancamiento y centrados. El límite es $\hat y(x)$ más el percentil nc de $e^{*}$.
+que suma la incertidumbre de la recta y la dispersión de un registro. Aquí $\tilde r_j = r_j/\sqrt{1-h_j}$ son los residuos corregidos por apalancamiento y centrados. El límite es $\hat y(x)$ más el percentil nc de $e^{\ast}$.
 
-**Tolerancia: bootstrap-t.** Buscamos un factor $k$ tal que $\hat y + k\,s$ supere el cuantil verdadero $\mu + z_p\sigma$ con probabilidad nc. En el «mundo bootstrap», la muestra hace de población, así que su cuantil verdadero es $\hat y + z_p s$. Cada réplica necesitaría el factor
+**Tolerancia: bootstrap-t.** Buscamos un factor $k$ tal que $\hat y + k\ s$ supere el cuantil verdadero $\mu + z_p\sigma$ con probabilidad nc. En el «mundo bootstrap», la muestra hace de población, así que su cuantil verdadero es $\hat y + z_p s$. Cada réplica necesitaría el factor
 
-$$k_b = \frac{\hat y(x) + z_p\,s - \hat y_b(x)}{s_b}$$
+$$k_b = \frac{\hat y(x) + z_p\ s - \hat y_b(x)}{s_b}$$
 
-para cubrirlo. El límite es $L_{tol} = \hat y(x) + k_{nc}\, s$, donde $k_{nc}$ es el percentil nc de los $k_b$.
+para cubrirlo. El límite es $L_{tol} = \hat y(x) + k_{nc}\  s$, donde $k_{nc}$ es el percentil nc de los $k_b$.
 
 Dividir por $s_b$ («estudentizar») es lo que hace que el método funcione también con muestras pequeñas. Recoge a la vez la incertidumbre de la recta y la de la propia dispersión $s$.
 
 ### De la curva a la carga máxima
 
-Para la curva de diseño elegida $L(x)$, se resuelve $L(x^{*}) = \log_{10} PPV_{lím}$ por bisección, y se toma $SD^{*} = 10^{x^{*}}$. Entonces:
+Para la curva de diseño elegida $L(x)$, se resuelve $L(x^{\ast}) = \log_{10} PPV_{lím}$ por bisección, y se toma $SD^{\ast} = 10^{x^{\ast}}$. Entonces:
 
-$$W_{máx}(D) = \left(\frac{D}{SD^{*}}\right)^{1/\beta}, \qquad D_{mín}(W) = SD^{*}\, W^{\beta}$$
+$$W_{máx}(D) = \left(\frac{D}{SD^{\ast}}\right)^{1/\beta}, \qquad D_{mín}(W) = SD^{\ast}\  W^{\beta}$$
 
 ### Atípicos e influencia
 
 - **Residuo estudentizado externo:** $t_i = r_i / \big(s_{(i)}\sqrt{1-h_i}\big)$, donde $s_{(i)}$ es la desviación típica residual sin el registro i.
-- **Distancia de Cook:** $D_i = \dfrac{r_i^2\, h_i}{2\, s^2 (1-h_i)^2}$.
+- **Distancia de Cook:** $D_i = \dfrac{r_i^2\  h_i}{2\  s^2 (1-h_i)^2}$.
 
 ### ¿Cuántos registros más?
 
