@@ -9,12 +9,9 @@ La ley se ajusta a partir de registros de campo. La app calcula los **límites s
 > [!IMPORTANT]
 > **Código para uso docente.** Esta aplicación se ha desarrollado con fines de enseñanza: sirve para ilustrar cómo se ajusta la ley de propagación de vibraciones y qué significan los límites de predicción y de tolerancia, calculados por teoría normal y por bootstrap.
 >
-> - No es una herramienta profesional validada ni certificada.
 > - Sus resultados no sustituyen al estudio técnico de un profesional competente ni al cumplimiento de la normativa aplicable (por ejemplo, la norma UNE 22381 en España).
 > - Se distribuye «tal cual», sin garantía de ningún tipo, bajo la [licencia MIT](LICENSE).
 
-> [!NOTE]
-> **Nuevo punto de partida del repositorio (diciembre de 2026).** Esta aplicación sustituye al script de Python `ppv_law_bootstrap.py` de la versión anterior (2023). Los motivos y las diferencias están en [Cambios respecto a la versión anterior](#cambios-respecto-a-la-versión-anterior).
 
 ![Vista general de la aplicación: datos, ajuste y curvas de predicción y tolerancia](docs/img/vista_general.png)
 
