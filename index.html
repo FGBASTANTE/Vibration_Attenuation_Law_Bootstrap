@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ley de propagación de vibraciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical tool for blasting engineers, calm and exact
+   IDEA a seismograph report plate: log-log paper, data dots, the safety line in red ink
+   PICTURE the live log-log PPV vs scaled distance chart with mean law, prediction and tolerance limits
+   COLOUR white paper, ink #10131a, prussian #0b4f8a for data and mean, carmine #c1121f for the design limit
+   TYPE Literata display + Literata text, tabular figures in results
+   LAYOUT laptop: controls column left, chart right, calculator band below; phone: title, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mu:light-dark(#5b6270,#9aa2b1);--ln:light-dark(#d9dce2,#2a303b);--gr:light-dark(#eef0f3,#1a1f27);--pn:light-dark(#f6f7f9,#151a21);--pr:light-dark(#0b4f8a,#6aaef0);--cr:light-dark(#c1121f,#ff5c69);--pd:light-dark(#7a5a00,#e2b84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+.law{font-size:clamp(20px,2.4vw,28px);font-weight:600;color:var(--pr);white-space:nowrap;overflow-x:auto}
+.law sup{font-size:.62em}
+.sub{color:var(--mu);max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);margin-top:16px}
+.kpis div{background:var(--bg);padding:10px 12px}
+.kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--mu)}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--pn);border:1px solid var(--ln);padding:14px;border-radius:4px}
+.panel+.panel{margin-top:12px}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 3px}
+select,input[type=number],textarea{font:16px/1.4 Literata,Georgia,serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:3px;padding:8px;width:100%}
+textarea{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;height:170px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--pr);height:28px}
+button{font:15px Literata,Georgia,serif;min-height:40px;padding:6px 12px;border:1px solid var(--pr);background:var(--bg);color:var(--pr);border-radius:3px;cursor:pointer}
+button.pri{background:var(--pr);color:var(--bg)}
+button:hover{filter:brightness(1.1)}
+:focus-visible{outline:2px solid var(--cr);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{flex:1 1 auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.note{font-size:13px;color:var(--mu);margin-top:6px}
+.warn{color:var(--cr)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#chart{height:min(68vh,600px);min-height:380px}
+svg text{font:13px Literata,Georgia,serif;fill:var(--mu);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:6px}
+.legend label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);cursor:pointer;min-height:32px}
+.sw{display:inline-block;width:26px;height:0;border-top:3px solid}
+.read{font-size:14px;color:var(--mu);min-height:1.5em;font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.big{font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1.05;color:var(--cr);white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mu);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr.best td{color:var(--pr);font-weight:600}
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.diag .fig{min-height:250px}
+.method{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;max-width:1320px}
+.method p,.method li{font-size:15px;max-width:70ch}
+.rule{border-top:1px solid var(--ln)}
+.g2{display:grid;gap:24px}.g2s{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.g2c{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+button.mini{min-height:32px;padding:2px 10px;font-size:13px}
+.tb{margin-top:14px;gap:8px}.tb>button,.tb>label.btn{flex:0 0 auto}
+label.btn{display:inline-flex;align-items:center;margin:0;font:15px Literata,Georgia,serif;min-height:40px;padding:6px 12px;border:1px solid var(--pr);color:var(--pr);border-radius:3px;cursor:pointer;background:var(--bg)}
+label.btn:focus-within{outline:2px solid var(--cr);outline-offset:2px}
+#tbMsg{flex:1 1 14em;font-size:13px;color:var(--mu)}
+.cfm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--cr) 10%,var(--bg));border:1px solid var(--cr);border-radius:4px;padding:8px 10px;margin-top:8px;font-size:14px}
+.cfm span{flex:1 1 14em}
+.gen{margin-top:14px}.gen .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+@media(max-width:600px){.gen .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[hidden]{display:none!important}
+.warnbox{display:flex;flex-direction:column;gap:4px;margin:6px 0;padding:8px 12px;border-left:4px solid var(--cr);background:color-mix(in srgb,var(--cr) 8%,var(--bg));font-size:15px}
+.wdg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+#wdf{height:min(62vh,520px);min-height:360px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:40px;margin:6px 0 0}
+.bar{height:8px;background:var(--gr);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--pr)}
+.sr{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr) auto auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.sr.h{font-size:13px;color:var(--mu);padding:4px 0}
+.sc{position:relative;height:26px;background:linear-gradient(var(--ln),var(--ln)) center/100% 1px no-repeat}
+.sc .t{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink)}
+.sc .ci{position:absolute;top:11px;height:4px;background:color-mix(in srgb,var(--pr) 45%,transparent);border-radius:2px}
+.sc .d{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pr);border:2px solid var(--bg)}
+.sc .d.bad{background:var(--cr)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+@media(max-width:900px){.wdg,.g2s,.g2c,#needBand .wdg{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){.sr.h{display:none}.sr.h span{display:none}.sr{grid-template-columns:minmax(0,1fr) auto auto}.sr .sc{grid-column:1/-1;order:5}}
+pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px solid var(--ln)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.ctrl{order:2}.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc>:first-child{grid-column:1/-1}.diag{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.method{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.calc,.diag{grid-template-columns:minmax(0,1fr)}#chart{height:440px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){#chart path.ln{transition:d .25s}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:10px">
+ <div class="wrap">
+  <h1>Ley de propagación de vibraciones en el terreno</h1>
+  <div class="law" id="law">PPV = K · (D / W<sup>β</sup>)<sup>−α</sup></div>
+  <div class="warnbox" id="warns" hidden></div>
+  <p class="sub" id="finding">Ajuste por mínimos cuadrados en escala log-log, con límites superiores de predicción y de tolerancia, por teoría normal y por bootstrap.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="row tb">
+   <button id="stSave">Guardar estudio</button>
+   <label class="btn" for="stIn">Abrir estudio<input id="stIn" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+   <button id="rep" class="pri">Informe para PDF</button>
+   <button id="stReset" hidden>Volver al ejemplo</button>
+   <span id="tbMsg" role="status">El estudio se guarda solo en este navegador.</span>
+  </div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:10px">
+ <div class="wrap main">
+  <div class="ctrl">
+   <div class="panel">
+    <h3>Datos</h3>
+    <label for="fmt">¿Qué contiene el fichero?</label>
+    <select id="fmt">
+     <option value="nat">D (m), W (kg por ventana de tiempo), PPV (mm/s)</option>
+     <option value="sd">x = SD, y = PPV (unidades naturales)</option>
+     <option value="log">x = log₁₀ SD, y = log₁₀ PPV</option>
+     <option value="ln">x = ln SD, y = ln PPV</option>
+    </select>
+    <label for="data">Pega aquí la tabla (tabuladores, espacios, ; o ,). La cabecera es opcional.</label>
+    <textarea id="data" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px">
+     <button id="apply" class="pri">Calcular</button>
+     <input id="file" type="file" accept=".txt,.csv,.tsv,.dat" aria-label="Cargar fichero de datos" style="font-size:14px;max-width:100%">
+    </div>
+    <div class="row" style="margin-top:8px">
+     <button id="exNat">Ejemplo D, W, PPV</button>
+     <button id="exLog">Ejemplo del repositorio</button>
+     <button id="clr">Vaciar datos</button>
+     <button id="undo" hidden>Deshacer</button>
+    </div>
+    <div id="cfmData"></div>
+    <div class="note" id="dmsg"></div>
+   </div>
+   <div class="panel">
+    <h3>Modelo</h3>
+    <label for="beta" id="betaLab">Exponente β de la carga en SD = D / W<sup>β</sup></label>
+    <select id="beta">
+     <option value="0.5">β = 1/2 (raíz cuadrada; cargas cilíndricas)</option>
+     <option value="0.3333333333">β = 1/3 (raíz cúbica; cargas esféricas)</option>
+     <option value="free">β libre (introducir valor)</option>
+     <option value="fit">β ajustado a los datos</option>
+    </select>
+    <div class="note warn" id="betaInfo" hidden>Tus x ya son distancias escaladas, así que β no cambia el ajuste (K, α, s). Solo se usa para pasar de SD a cargas y distancias en la calculadora y en el gráfico W–D. Para ajustar con distintos β, carga D, W y PPV.</div>
+    <div id="freeBox" hidden><label for="betaV">Valor de β</label><input id="betaV" type="number" step="0.01" min="0.05" max="2" value="0.4"></div>
+    <label for="nc">Nivel de confianza: <b id="ncV"></b></label>
+    <input id="nc" type="range" min="0.5" max="0.99" step="0.01" value="0.95">
+    <label for="cob">Cobertura (tolerancia): <b id="cobV"></b></label>
+    <input id="cob" type="range" min="0.5" max="0.995" step="0.005" value="0.90">
+    <div class="two">
+     <div><label for="B">Réplicas bootstrap</label><input id="B" type="number" min="100" max="20000" step="100" value="1000"></div>
+     <div><label for="seed">Semilla</label><input id="seed" type="number" min="1" step="1" value="1"></div>
+    </div>
+    <div class="note">Todos los límites son unilaterales superiores, como en el código original.</div>
+   </div>
+  </div>
+  <div>
+   <div class="hrow"><div class="legend" id="legend"></div><span class="tools"><button class="mini" data-png="sv" data-n="ley_ppv_sd">PNG</button><button class="mini" data-svg="sv" data-n="ley_ppv_sd">SVG</button></span></div>
+   <div class="fig" id="chart"><svg id="sv" role="img" aria-label="PPV frente a distancia escalada en escala log-log"></svg></div>
+   <div class="read" id="read">Pasa el cursor por el gráfico para leer los valores.</div>
+   <div class="panel gen" id="genP">
+    <div class="hrow"><h3>Generar datos simulados</h3><span class="note" style="margin:0">Para practicar o comprobar el método con una ley conocida</span></div>
+    <div class="g4">
+     <div><label for="gK">K</label><input id="gK" type="number" step="any" min="0" value="1400"></div>
+     <div><label for="gA">α</label><input id="gA" type="number" step="0.01" value="1.55"></div>
+     <div><label for="gBe">β</label><input id="gBe" type="number" step="0.01" min="0" value="0.5"></div>
+     <div><label for="gS">σ (log₁₀ PPV)</label><input id="gS" type="number" step="0.01" min="0" value="0.20"></div>
+     <div><label for="gD0">D mín (m)</label><input id="gD0" type="number" step="any" min="0" value="20"></div>
+     <div><label for="gD1">D máx (m)</label><input id="gD1" type="number" step="any" min="0" value="500"></div>
+     <div><label for="gW0">W mín (kg)</label><input id="gW0" type="number" step="any" min="0" value="5"></div>
+     <div><label for="gW1">W máx (kg)</label><input id="gW1" type="number" step="any" min="0" value="120"></div>
+     <div><label for="gN">Número de puntos</label><input id="gN" type="number" min="5" max="5000" step="1" value="40"></div>
+     <div><label for="gE">Error</label><select id="gE"><option value="norm">Normal (PPV lognormal)</option><option value="t3">Cola pesada (t de Student, 3 g.l.)</option><option value="out">Normal + 5 % atípicos (+3σ)</option></select></div>
+     <div><label for="gF">Formato generado</label><select id="gF"><option value="nat">D, W, PPV</option><option value="log">x = log₁₀ SD, y = log₁₀ PPV</option></select></div>
+     <div><label for="gSeed">Semilla</label><input id="gSeed" type="number" min="1" step="1" value="7"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="gGo" class="pri" style="flex:0 0 auto">Generar datos</button><span class="note" id="gMsg" style="margin:0">D se reparte de forma log-uniforme y W de forma uniforme entre sus límites. Los datos generados sustituyen a los cargados (se puede deshacer).</span></div>
+    <div id="cfmGen"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band rule" id="calcBand">
+ <div class="wrap calc">
+  <div>
+   <h2>Carga máxima por ventana de tiempo</h2>
+   <p class="sub">Con la curva de diseño elegida se obtiene la distancia escalada que produce el PPV límite; de ella salen la carga máxima cooperante (la detonada dentro de la ventana de tiempo que fija la normativa) a una distancia dada y la distancia mínima para una carga dada.</p>
+   <label for="curve">Curva de diseño</label>
+   <select id="curve">
+    <option value="tolB">Tolerancia, bootstrap-t</option>
+    <option value="tolN">Tolerancia, teoría normal</option>
+    <option value="predB">Predicción, bootstrap</option>
+    <option value="predN">Predicción, teoría normal</option>
+    <option value="mean">Ley media (sin margen)</option>
+   </select>
+   <div class="two">
+    <div><label for="plim">PPV límite (mm/s)</label><input id="plim" type="number" step="any" min="0" value="20"></div>
+    <div><label for="betaC">β para convertir</label><input id="betaC" type="number" step="0.01" disabled></div>
+   </div>
+   <label for="win">Ventana de tiempo (ms)</label><input id="win" type="number" step="any" min="0" value="8" style="max-width:10em">
+   <div class="note">Cargas que detonan dentro de la misma ventana se suman. Ajusta la ventana a la normativa que aplique.</div>
+   <div class="note" id="sdStar"></div>
+  </div>
+  <div>
+   <label for="dIn">Distancia D (m)</label><input id="dIn" type="number" step="any" min="0" value="150">
+   <p class="note">Carga máxima en una ventana de <span class="vt">8</span> ms</p>
+   <div class="big" id="wOut">–</div>
+   <label for="wIn" style="margin-top:14px">Carga W (kg en la ventana)</label><input id="wIn" type="number" step="any" min="0" value="50">
+   <p class="note">Distancia mínima</p>
+   <div class="big" id="dOut">–</div>
+  </div>
+  <div>
+   <div class="hrow"><h3>Tabla de cargas máximas</h3><span class="tools"><button class="mini" data-csv="tab">CSV</button></span></div>
+   <div class="scroll"><table id="tab"></table></div>
+   <div class="note" id="tabNote"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band rule" id="wdBand">
+ <div class="wrap">
+  <div class="hrow"><h2>Carga máxima frente a distancia</h2><span class="tools"><button class="mini" data-png="wd" data-n="carga_distancia">PNG</button><button class="mini" data-svg="wd" data-n="carga_distancia">SVG</button><button class="mini" data-csv="wd">CSV</button></span></div>
+  <div class="wdg">
+   <div>
+    <p class="sub">Cada umbral de PPV da una curva W<sub>máx</sub>(D) = (D / SD*)<sup>1/β</sup>. Línea continua: límite de tolerancia; discontinua: límite de predicción. La franja entre ambas es el margen que se gana o se pierde según el criterio.</p>
+    <label for="thr">Umbrales de PPV (mm/s), separados por espacios o ;</label>
+    <input id="thr" type="text" value="5 10 20 50" style="font:16px Literata,Georgia,serif;width:100%;padding:8px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:3px;background:var(--bg);color:var(--ink)">
+    <label for="wdm">Método</label>
+    <select id="wdm"><option value="B">Bootstrap (predicción) y bootstrap-t (tolerancia)</option><option value="N">Teoría normal (lognormal)</option></select>
+    <div class="two">
+     <div><label for="d0">D mínima (m)</label><input id="d0" type="number" min="0" step="any" value="20"></div>
+     <div><label for="d1i">D máxima (m)</label><input id="d1i" type="number" min="0" step="any" value="600"></div>
+    </div>
+    <label class="chk"><input id="wdlog" type="checkbox"> Ejes logarítmicos</label>
+    <div class="note" id="wdNote"></div>
+   </div>
+   <div>
+    <div class="fig" id="wdf"><svg id="wd" role="img" aria-label="Carga máxima por ventana frente a distancia para varios umbrales de PPV"></svg></div>
+    <div class="read" id="wdRead">Pasa el cursor por el gráfico para leer las cargas.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band rule" id="simBand">
+ <div class="wrap g2 g2s">
+  <div>
+   <div class="hrow"><h2>Verificación por simulación</h2><span class="tools"><button class="mini" data-csv="sim">CSV</button></span></div>
+   <p class="sub">El modelo ajustado (K, α, β y s) se toma como si fuese la población real. Se generan k muestras de n registros, cada una se analiza igual que tus datos y se comprueba si sus límites cubren de verdad a esa población.</p>
+   <div class="two">
+    <div><label for="sk">Muestras k</label><input id="sk" type="number" min="50" max="5000" step="50" value="500"></div>
+    <div><label for="sn">Tamaño n</label><input id="sn" type="number" min="5" max="2000" step="1" value=""></div>
+   </div>
+   <div class="two">
+    <div><label for="sB">Réplicas B por muestra</label><input id="sB" type="number" min="100" max="5000" step="100" value="500"></div>
+    <div style="align-self:end"><button id="simGo" class="pri" style="width:100%">Simular</button></div>
+   </div>
+   <div class="bar"><i id="simBar"></i></div>
+   <div class="note" id="simMsg">Con n igual al de los datos se usan sus mismas SD; con otro n, las SD se remuestrean de los datos.</div>
+  </div>
+  <div>
+   <div id="simRes"><p class="note">Pulsa «Simular». Con k = 500 y B = 500 tarda unos segundos.</p></div>
+   <div class="panel" style="margin-top:14px">
+    <h3>Cómo leer estos resultados</h3>
+    <p style="font-size:15px"><b>Límite de predicción → cobertura media.</b> Se refiere a <i>un registro nuevo</i>: P(PPV<sub>nuevo</sub> ≤ L) = nivel de confianza, contando a la vez el azar de la muestra con la que se calcula L y el de la voladura nueva. En cada muestra simulada se calcula qué fracción de la población verdadera queda por debajo de su límite, Φ((L − μ)/σ), y se promedia. Que salga el objetivo significa que, <i>en promedio</i>, el límite deja por debajo esa fracción de los registros futuros; en una muestra concreta puede cubrir bastante menos o bastante más. No da garantía para tu muestra.</p>
+    <p style="font-size:15px"><b>Límite de tolerancia → confianza alcanzada.</b> Garantiza que <i>tu</i> límite cubre al menos la proporción fijada (cobertura) de la población, con la confianza indicada. Se cuenta la fracción de muestras simuladas cuyo límite queda por encima del cuantil de cobertura verdadero; debe coincidir con el nivel de confianza. Al dar una garantía para tu muestra concreta, suele ser más ancho que el de predicción, y es el adecuado como criterio de seguridad.</p>
+    <p class="note" style="margin:0">Resultados promediados en 5 distancias escaladas del rango de los datos. Factor medio: cuántas veces el límite supera a la ley media de cada muestra. Barras: IC 95 % aproximado del error de simulación; línea discontinua: objetivo.</p>
+   </div>  </div>
+ </div>
+</section>
+
+<section class="band rule" id="needBand">
+ <div class="wrap wdg" style="grid-template-columns:minmax(0,400px) minmax(0,1fr)">
+  <div>
+   <div class="hrow"><h2>¿Cuántos registros más necesito?</h2><span class="tools"><button class="mini" data-png="nd" data-n="registros_necesarios">PNG</button><button class="mini" data-csv="need">CSV</button></span></div>
+   <p class="sub">Carga máxima admisible a la distancia y el PPV límite de la calculadora, según el número de registros, suponiendo que la dispersión (s) y la distribución de distancias escaladas se mantienen. Con más datos el límite se acerca a la ley «verdadera» y la carga admisible sube.</p>
+   <div class="scroll"><table id="needT"></table></div>
+   <div class="note" id="needNote"></div>
+  </div>
+  <div><div class="fig" id="ndf" style="height:460px"><svg id="nd" role="img" aria-label="Carga admisible frente al número de registros"></svg></div></div>
+ </div>
+</section>
+
+<section class="band rule">
+ <div class="wrap">
+  <h2>Diagnóstico del ajuste</h2>
+  <div class="diag">
+   <div><div class="hrow"><h3>Residuos frente a log₁₀ SD</h3><span class="tools"><button class="mini" data-png="d1" data-n="residuos">PNG</button><button class="mini" data-svg="d1" data-n="residuos">SVG</button></span></div><div class="fig"><svg id="d1"></svg></div></div>
+   <div><div class="hrow"><h3>Gráfico Q-Q normal</h3><span class="tools"><button class="mini" data-png="d2" data-n="qq">PNG</button><button class="mini" data-svg="d2" data-n="qq">SVG</button></span></div><div class="fig"><svg id="d2"></svg></div></div>
+   <div><div class="hrow"><h3 id="d3t">Distribución bootstrap de α</h3><span class="tools"><button class="mini" data-png="d3" data-n="bootstrap_hist">PNG</button><button class="mini" data-svg="d3" data-n="bootstrap_hist">SVG</button></span></div><div class="fig"><svg id="d3"></svg></div></div>
+  </div>
+ </div>
+<div class="wrap" style="margin-top:22px">
+  <div class="hrow"><h3>Registros atípicos e influyentes</h3><span class="tools"><button class="mini" id="exAll">Excluir señalados</button><button class="mini" id="incAll">Incluir todos</button></span></div>
+  <p class="note" style="margin:0 0 6px">Atípico: |t| &gt; 3 (residuo estudentizado externo). Influyente: distancia de Cook &gt; 4/n. Los señalados llevan un anillo rojo en el gráfico; haz clic en cualquier punto para excluirlo o volver a incluirlo. Excluir un registro es una decisión técnica: justifícala (error de medida, voladura anómala, otro terreno…).</p>
+  <div class="scroll"><table id="outT"></table></div>
+ </div>
+</section>
+
+<section class="band rule">
+ <div class="wrap g2 g2c">
+  <div>
+   <div class="hrow"><h2>Comparación de exponentes de escala</h2><span class="tools"><button class="mini" data-csv="cmp">CSV</button></span></div>
+   <div class="scroll"><table id="cmp"></table></div>
+   <div class="note" id="cmpNote"></div>
+  </div>
+  <div>
+   <h2>Resultados</h2>
+   <p class="sub">Curvas evaluadas en 25 puntos del rango de los datos, en unidades naturales y en log₁₀.</p>
+   <div class="row"><button id="copy">Copiar CSV</button><button id="dl">Guardar curvas CSV</button><button data-csv="datos">Datos y residuos CSV</button></div>
+   <p class="note">CSV con «;» como separador y coma decimal (Excel en español).</p>
+   <div class="note" id="copyMsg"></div>
+   <textarea id="out" readonly style="height:120px;margin-top:8px" aria-label="Resultados en CSV"></textarea>
+  </div>
+ </div>
+</section>
+
+<section class="band rule">
+ <div class="method">
+  <div>
+   <h2>Método</h2>
+   <p>Se ajusta log₁₀ PPV = log₁₀ K − α · log₁₀ SD por mínimos cuadrados, con SD = D / W<sup>β</sup>. Con β ajustado se usa la regresión múltiple log₁₀ PPV = c₀ + c₁ log₁₀ D + c₂ log₁₀ W, de donde α = −c₁ y β = c₂ / α; después las bandas se calculan con ese β fijo.</p>
+   <p><b>Predicción normal:</b> ŷ + t<sub>nc, n−2</sub> · s · √(1 + h), con h = 1/n + (x − x̄)² / Sxx.</p>
+   <p><b>Tolerancia normal:</b> ŷ + t′<sub>nc</sub>(n−2, δ) · √h · s, con δ = z<sub>cob</sub> / √h (t de Student no central): con confianza nc, el límite supera al cuantil de cobertura de la PPV en esa SD.</p>
+  </div>
+  <div>
+   <h2>Bootstrap</h2>
+   <p><b>Predicción:</b> remuestreo por pares; el error de un nuevo registro se aproxima por (ŷ − ŷ<sub>b</sub>) + r<sub>j</sub>, con residuos corregidos por apalancamiento r<sub>j</sub> / √(1 − h<sub>j</sub>) y centrados; se toma su percentil nc.</p>
+   <p><b>Tolerancia (bootstrap-t):</b> k<sub>b</sub> = (ŷ + z<sub>cob</sub> · s − ŷ<sub>b</sub>) / s<sub>b</sub>; el límite es ŷ + k<sub>nc</sub> · s, con k<sub>nc</sub> el percentil nc de k<sub>b</sub>. En simulaciones con n = 10 a 200 (cobertura 90 %, confianza 95 %) alcanza una confianza real del 95–97 %; algo conservador con n &lt; 20.</p>
+   <p class="note">Ejemplo D, W, PPV: 36 registros simulados con K = 1400, α = 1,55, β = 0,45 y s = 0,20. Ejemplo del repositorio: data_simul.txt (500 registros en log₁₀). Basado en Vibration_Attenuation_Law_Bootstrap, F. García Bastante, Universidad de Vigo.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+const SAMPLE_NAT=`D	W	PPV
+182	49.4	2.66
+433	8.4	0.41
+294	101.0	4.99
+51	25.3	53.41
+65	38.0	37.73
+401	106.6	2.88
+25	65.1	144.31
+340	102.9	3.77
+315	79.6	8.03
+111	91.1	18.17
+65	18.2	14.13
+61	68.6	54.33
+56	64.9	47.19
+103	105.6	25.07
+124	48.5	7.12
+145	75.0	12.61
+591	14.6	0.37
+310	51.4	5.13
+181	44.2	8.44
+579	24.8	0.68
+50	99.4	111.08
+42	50.5	57.10
+175	117.6	21.06
+29	74.1	154.29
+28	75.8	214.09
+128	79.5	8.81
+110	83.8	24.70
+461	24.9	0.45
+185	57.3	2.83
+128	34.8	7.84
+121	53.1	8.70
+55	18.8	23.54
+26	116.4	698.29
+46	32.1	28.31
+225	83.2	5.17
+47	41.6	52.59`;
+const SAMPLE_LOG=`x y
+1.76779 0.20010
+0.69139 1.96096
+1.55308 1.06786
+1.15723 1.45205
+1.61621 0.41568
+1.77376 -0.19193
+1.12405 1.64653
+1.29217 1.04416
+1.33902 1.25344
+1.61575 0.39999
+1.54555 0.20299
+1.71040 0.24820
+1.15635 1.07886
+1.47930 0.84762
+1.60316 0.09277
+1.59384 0.32834
+1.59247 0.29621
+1.90819 0.19233
+1.54749 0.53500
+0.73045 1.68329
+1.17951 1.06583
+1.39625 0.43267
+0.60206 2.16291
+0.59325 2.34114
+1.40353 1.01232
+1.33417 1.19758
+1.71878 0.49949
+1.67979 0.11255
+1.44668 0.55656
+1.60234 0.56351
+1.69751 0.70717
+1.40937 0.76333
+1.15232 1.05091
+1.68394 0.36401
+1.45864 0.63722
+1.76717 0.16507
+1.69458 0.37688
+1.68461 0.68425
+1.19036 1.19027
+1.17609 1.06450
+1.63004 0.37615
+1.62532 0.32436
+1.57210 0.74462
+1.38291 0.53962
+1.72406 0.42011
+1.63033 0.16212
+1.19313 1.25442
+1.57596 0.79622
+0.46396 1.43789
+1.37566 0.73928
+0.72720 2.27991
+1.41816 1.06304
+1.49947 0.65049
+1.64485 0.04753
+1.20435 1.06171
+1.02338 1.65266
+1.59160 0.53880
+1.54846 0.74822
+1.27875 0.53765
+0.98684 1.32029
+1.20487 0.94653
+1.00408 1.37704
+1.57927 0.71232
+1.48621 0.86360
+1.37346 1.30331
+1.61270 0.29112
+1.35698 0.70302
+1.02461 1.79521
+1.50750 0.36436
+1.32373 0.92988
+1.44055 0.49049
+1.67319 0.41713
+1.70202 0.26276
+1.73882 0.35413
+1.71298 0.58405
+1.52558 0.60698
+1.44640 0.49312
+1.77058 0.17507
+1.77528 0.15358
+1.11650 1.66916
+1.47772 1.07781
+1.79447 0.67685
+1.31927 1.05778
+1.79667 -0.03862
+0.99782 1.62386
+1.44668 0.74131
+1.48192 0.29398
+1.83236 -0.28701
+1.63206 0.33651
+1.54407 0.31039
+1.47712 0.75851
+1.40006 0.76734
+1.63939 1.04850
+1.58334 0.17966
+1.35733 0.76011
+1.07993 1.35483
+1.58334 0.73954
+1.32456 0.86646
+1.45703 0.65052
+1.62376 0.82329
+1.56729 0.38040
+0.50612 2.44208
+1.53342 0.76073
+1.80585 0.09743
+1.71719 0.24756
+1.39971 0.99594
+1.65321 -0.06441
+1.50869 1.12129
+1.83364 0.14227
+1.67520 0.15881
+1.04542 1.00874
+1.64395 0.94425
+1.65562 0.58452
+1.18687 1.42798
+1.27970 0.62030
+1.17913 1.37254
+1.70642 0.09906
+1.57102 0.64755
+1.66276 0.48353
+0.39794 2.60842
+0.75527 1.66512
+0.88908 1.64485
+1.68518 0.49877
+1.87848 -0.06121
+1.34780 1.21553
+0.97584 1.31364
+1.52111 0.48728
+1.58501 0.76239
+0.91830 1.39327
+1.36800 0.47790
+1.74597 0.03113
+1.68794 0.45276
+0.80790 1.52607
+1.48773 0.88343
+1.06820 0.90850
+1.26856 1.14634
+0.75806 1.32148
+1.41913 1.00811
+1.07978 0.93156
+1.38255 1.08480
+1.68199 0.09374
+1.44716 0.81637
+1.57332 0.35692
+1.48442 0.75554
+1.71249 0.11582
+1.41945 1.04753
+1.49742 0.53186
+1.50590 0.51727
+1.46240 1.16000
+1.53621 0.47793
+0.43980 2.33980
+1.68461 0.21176
+1.42137 0.49218
+1.45728 0.50196
+1.36646 0.67237
+1.68574 0.51919
+1.77377 0.27176
+1.70952 0.46245
+1.76779 0.14395
+0.97892 1.60339
+1.59962 0.12072
+1.67231 -0.09155
+1.52938 0.70380
+1.64301 0.36871
+1.73457 0.46561
+1.65066 0.28202
+1.45424 0.86621
+0.82214 2.02566
+1.37600 0.82640
+1.10206 1.24824
+1.70785 0.17756
+1.88508 -0.06641
+1.28085 0.80086
+1.37600 0.63682
+1.70202 0.44554
+1.31167 0.64319
+1.43977 0.66225
+1.41178 0.21579
+1.07918 1.15123
+1.00448 1.43812
+1.66024 0.38297
+1.64652 0.23582
+1.64883 0.45884
+1.04229 1.12295
+1.74299 0.33829
+1.67789 0.35461
+1.36173 1.04112
+1.51224 0.49463
+1.21746 0.88189
+0.61394 1.95652
+1.20077 0.97718
+1.24711 1.23251
+1.66732 0.53495
+1.75587 0.18617
+1.53074 0.32002
+0.99561 1.20391
+1.65893 0.68203
+1.58405 0.54393
+1.44397 0.67599
+1.14820 0.88331
+1.81954 0.13777
+1.66963 0.24899
+1.70461 0.00824
+0.78545 1.51077
+1.30686 0.90824
+1.42889 0.72711
+1.63354 0.56813
+1.51121 0.60497
+1.92003 0.35870
+0.44303 2.37612
+1.59320 0.23134
+1.66997 0.16205
+1.68797 0.57774
+1.76951 -0.18782
+1.49742 0.75517
+1.79149 0.23510
+1.27085 0.82794
+1.65993 0.32213
+1.14565 1.34880
+1.63729 0.33594
+0.37236 2.36895
+1.58279 0.59769
+1.42352 0.56238
+1.53960 0.59123
+1.65566 -0.04461
+0.74036 1.47641
+1.59948 0.75891
+1.61278 0.14004
+1.20074 1.24143
+1.29845 0.78058
+1.74144 -0.37823
+1.69411 0.66486
+1.03073 1.12918
+1.32952 0.91287
+1.60738 0.10836
+0.72720 1.39732
+1.58177 0.49464
+1.34137 1.14185
+1.34242 1.20212
+1.53399 0.52807
+1.16240 1.04528
+1.60234 0.25169
+1.66276 0.59891
+1.92927 0.08060
+1.84897 0.33707
+1.44538 0.91232
+1.00886 1.49334
+1.74819 0.55287
+1.52487 0.91737
+1.53960 0.55329
+1.60206 0.71087
+0.98528 1.14014
+1.47425 0.98651
+1.43399 0.70955
+1.79667 0.06679
+1.01401 1.51651
+1.56517 0.25936
+1.76951 0.82116
+1.65960 0.61575
+1.56566 0.45196
+1.40979 0.97695
+1.49214 0.40186
+1.74764 -0.09290
+1.32261 0.70788
+1.33835 0.93020
+1.55497 0.49024
+1.43977 0.67209
+1.63279 0.49168
+1.66749 0.53431
+1.37600 0.69760
+0.57993 1.72501
+1.52119 0.98489
+1.16723 1.38461
+1.17717 0.68182
+1.74158 0.05290
+1.52618 0.94045
+1.52827 0.90585
+1.73478 -0.03710
+1.31327 0.88546
+1.22749 0.81794
+1.61540 0.44181
+1.70982 0.65045
+1.57790 0.38001
+1.37236 1.12015
+1.39072 0.52173
+1.51694 0.91147
+1.20358 1.25716
+1.67856 0.18320
+1.70461 0.28042
+1.67092 0.45850
+1.24711 0.71790
+1.94277 -0.25829
+1.59691 0.39775
+1.53133 0.45387
+1.02337 1.38922
+1.43584 0.98531
+1.29397 0.83152
+1.56433 0.19288
+1.68833 0.40616
+1.52504 0.94542
+1.35626 1.20041
+1.29239 1.01498
+0.72797 1.95179
+1.43136 0.89266
+1.83513 -0.14596
+1.55031 0.42578
+1.46227 0.60236
+1.77634 0.26484
+1.30511 1.15987
+1.42617 0.65335
+1.54751 0.76165
+1.84292 -0.11260
+1.86378 0.28943
+1.39794 0.42176
+0.95298 1.63211
+1.22628 1.10966
+1.36579 1.17939
+1.42530 1.06043
+1.46443 0.79720
+1.47457 1.02468
+1.79885 0.03659
+1.34071 0.78510
+1.79039 0.24522
+1.06697 1.09764
+1.41371 0.58723
+1.58989 0.56586
+1.95154 0.51505
+1.56964 0.84057
+1.77229 0.72014
+1.21121 0.71149
+1.67924 0.69893
+1.51694 0.70111
+1.60860 0.44358
+1.34289 0.57444
+1.11666 1.04167
+1.57927 0.56571
+1.74882 0.09407
+1.72743 0.27312
+1.70345 0.26091
+0.63938 2.04027
+1.80373 0.24754
+0.72700 1.80807
+1.41008 0.50268
+1.44640 0.76844
+1.10476 1.29457
+1.63520 0.83600
+1.55706 0.61763
+1.66124 0.78558
+1.65051 0.32487
+1.76007 0.58301
+1.19890 1.63851
+0.91710 1.79857
+1.83103 0.08613
+1.17609 0.96710
+1.34066 0.91423
+1.21227 1.38349
+1.62667 0.55543
+1.61291 -0.13145
+1.09691 1.50535
+1.17641 1.32224
+1.02338 1.59573
+1.69011 0.45667
+1.27687 1.03911
+1.73698 0.40133
+0.88021 1.62924
+0.79664 1.82870
+1.54532 0.89851
+1.51410 0.59323
+1.31685 1.12034
+1.58455 0.46219
+1.65000 0.26815
+1.53088 0.40186
+1.08405 1.40424
+1.42384 0.85649
+1.55278 0.46261
+1.42732 1.03483
+1.64245 0.80702
+1.26910 1.04735
+1.69415 0.41307
+1.68358 0.36606
+0.92927 1.05744
+0.80476 1.55986
+1.63615 0.99833
+1.22970 0.97549
+1.55630 0.60462
+1.10266 1.08097
+1.75772 0.44438
+1.55485 0.64254
+1.29373 0.96405
+0.78157 2.12602
+1.64835 0.64420
+0.80152 1.56114
+1.66051 -0.01586
+1.57435 0.69436
+1.20509 1.07346
+0.60206 1.97921
+1.64748 0.33228
+1.18192 1.33749
+1.36134 0.76719
+0.39088 2.15334
+1.25975 1.02437
+1.07037 1.37086
+1.24711 1.13102
+1.26659 1.00508
+1.38983 0.81810
+1.49416 0.36845
+1.52463 0.54406
+1.31419 0.99540
+0.86800 1.92225
+1.24160 0.78027
+1.58605 0.62323
+0.55360 2.02945
+1.04846 1.37054
+0.83193 1.40840
+1.32721 1.27181
+1.62057 0.04158
+1.52531 0.64437
+0.50000 2.20933
+1.46157 0.60837
+1.86378 0.57921
+0.42867 2.23116
+1.66992 0.16018
+1.12325 1.37030
+1.55630 0.44059
+1.57376 0.33289
+0.97442 1.63328
+1.24711 0.89774
+1.22428 1.55454
+1.60683 0.35140
+1.76592 0.48349
+1.47957 0.52469
+1.53418 1.02106
+1.61087 0.43004
+1.29934 1.08521
+1.65079 0.37528
+1.61041 0.55746
+1.65828 0.59990
+1.64301 0.37151
+1.00672 1.00717
+1.67092 0.42067
+1.61525 0.80606
+1.84897 0.09060
+1.58188 0.85090
+1.57927 0.38325
+1.38508 0.45003
+1.46753 0.86860
+1.64673 0.39692
+1.25587 1.13125
+1.89648 0.03381
+1.70340 -0.27136
+1.46227 0.48713
+1.66240 0.58673
+1.36923 0.91760
+1.56229 0.84605
+0.77890 1.57084
+1.57993 0.45413
+1.63478 0.41276
+1.70982 0.37613
+1.10905 1.15303
+1.42158 1.00759
+1.33579 1.28990
+1.45404 0.99904
+1.94718 -0.39636
+1.64174 0.57898
+1.76497 0.14644
+1.73879 -0.00875
+1.60614 0.38749
+1.51858 0.53765
+1.77085 -0.03143
+1.64495 0.34108
+1.44538 0.64598
+1.50590 0.52670
+0.78033 2.07730
+0.88993 1.62078
+1.64225 0.14641
+1.47820 0.87544
+1.50432 0.54770
+1.54095 0.66319
+1.83626 0.18646
+0.77368 1.96427
+1.41178 0.84330
+1.47273 0.69562
+0.77815 1.77877
+1.51330 0.56056
+1.50860 0.41375
+1.57547 0.27474
+0.97100 1.37325
+1.11394 1.13019
+1.28427 0.62745
+1.53991 0.53618
+1.77528 0.28819
+1.36250 0.71495
+1.75044 0.23660
+0.84242 1.61227
+1.80844 0.03451
+1.13347 0.70585
+1.16798 1.43504
+1.52860 0.54256
+0.99756 1.61973
+1.56070 0.44380`;
+</script>
+<script>
+{
+const LG=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(z){if(z<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*z)))-lgamma(1-z);z-=1;let x=LG[0];for(let i=1;i<9;i++)x+=LG[i]/(z+i);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r}
+const pnorm=x=>0.5*erfc(-x/Math.SQRT2);
+function qnorm(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];const pl=0.02425;let q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+// CDF de t no central: P(T<=t) = ∫ Φ(t·v − δ) f_V(v) dv, V = sqrt(χ²_ν/ν)
+const nodeCache={};
+function vNodes(nu){if(nodeCache[nu])return nodeCache[nu];const sd=1/Math.sqrt(2*nu),lo=Math.max(0,1-12*sd-0.05),hi=1+14*sd+0.3*(nu<5?3:1),N=600,h=(hi-lo)/N,cst=Math.log(2)+(nu/2)*Math.log(nu/2)-lgamma(nu/2),v=[],w=[];for(let i=0;i<=N;i++){const x=lo+i*h;const f=x<=0?0:Math.exp(cst+(nu-1)*Math.log(x)-nu*x*x/2);v.push(x);w.push(f*h/3*(i===0||i===N?1:i%2?4:2))}return nodeCache[nu]={v,w}}
+function pnct(t,nu,del){const {v,w}=vNodes(nu);let s=0;for(let i=0;i<v.length;i++)s+=w[i]*pnorm(t*v[i]-del);return s}
+function qnct(p,nu,del){let lo=del-2,hi=del+2;while(pnct(lo,nu,del)>p)lo-=Math.max(2,Math.abs(lo));while(pnct(hi,nu,del)<p)hi+=Math.max(2,Math.abs(hi));for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pnct(m,nu,del)<p)lo=m;else hi=m}return(lo+hi)/2}
+const qt=(p,nu)=>qnct(p,nu,0);
+
+
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sig=(v,n=3)=>{if(!Number.isFinite(v))return'–';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v)||1)));return fmt(v,Math.min(d,4))};
+const L10=Math.log10;
+const kgF=v=>Number.isFinite(v)?fmt(v,v>=100?0:v>=10?1:2):'–',kg2=v=>Number.isFinite(v)?Math.round(v*100)/100:v;
+const SER=[
+ {k:'pts',n:'Registros',c:'var(--pr)',on:1,dot:1},
+ {k:'fan',n:'Rectas bootstrap',c:'var(--pr)',on:1,thin:1},
+ {k:'mean',n:'Ley media',c:'var(--pr)',on:1,w:2.5},
+ {k:'predN',n:'Predicción normal',c:'var(--pd)',on:0,w:1.6,da:'6 4'},
+ {k:'predB',n:'Predicción bootstrap',c:'var(--pd)',on:1,w:2},
+ {k:'tolN',n:'Tolerancia normal',c:'var(--cr)',on:1,w:1.6,da:'6 4'},
+ {k:'tolB',n:'Tolerancia bootstrap-t',c:'var(--cr)',on:1,w:2.6}];
+let R=null;
+
+function parse(txt){
+ const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
+ const split=s=>/[;\t]/.test(s)?s.split(/\s*[;\t]\s*/).map(v=>v.replace(',','.')):s.split(/[\s,]+/);
+ let head=null,rows=[],bad=0;
+ lines.forEach((l,i)=>{const c=split(l);if(i===0&&c.some(v=>isNaN(parseFloat(v)))){head=c.map(v=>v.toLowerCase());return}
+  const v=c.map(Number);if(v.some(x=>!Number.isFinite(x)))bad++;else rows.push(v)});
+ return{head,rows,bad};
+}
+function columns(p,fm){
+ const h=p.head,find=re=>h?h.findIndex(v=>re.test(v)):-1,fi=(re,def)=>{const i=find(re);return i>=0?i:def};
+ if(fm==='nat')return{fmt:fm,d:fi(/^(d|dist)/,0),w:fi(/^(w|q|carga|kg)/,1),v:fi(/^(ppv|v|vel|pico)/,2)};
+ return{fmt:fm,ix:fi(/^(x|sd|log.*sd|ln.*sd)/,0),iy:fi(/^(y|ppv|log.*ppv|ln.*ppv)/,1)};
+}
+function ols(x,y){const n=x.length;let xm=0,ym=0;for(let i=0;i<n;i++){xm+=x[i];ym+=y[i]}xm/=n;ym/=n;let sxx=0,sxy=0;for(let i=0;i<n;i++){sxx+=(x[i]-xm)**2;sxy+=(x[i]-xm)*(y[i]-ym)}
+ const b=sxy/sxx,a=ym-b*xm;let rss=0,syy=0;for(let i=0;i<n;i++){rss+=(y[i]-a-b*x[i])**2;syy+=(y[i]-ym)**2}return{a,b,xm,sxx,n,rss,s:Math.sqrt(rss/(n-2)),r2:1-rss/syy}}
+function ols3(u,w,y){const n=y.length;const M=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0];for(let i=0;i<n;i++){const r=[1,u[i],w[i]];for(let j=0;j<3;j++){v[j]+=r[j]*y[i];for(let k=0;k<3;k++)M[j][k]+=r[j]*r[k]}}
+ for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];[v[c],v[p]]=[v[p],v[c]];if(Math.abs(M[c][c])<1e-12)return null;for(let r=0;r<3;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<3;k++)M[r][k]-=f*M[c][k];v[r]-=f*v[c]}}
+ const c=v.map((x,i)=>x/M[i][i]);let rss=0;for(let i=0;i<n;i++)rss+=(y[i]-c[0]-c[1]*u[i]-c[2]*w[i])**2;return{c,rss,alpha:-c[1],beta:-c[2]/c[1]}}
+function rng(seed){let s=seed>>>0||1;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function quant(arr,p){const a=Float64Array.from(arr).sort(),h=(a.length-1)*p,i=Math.floor(h);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(h-i)}
+
+function compute(){
+ const p=parse($('data').value),col=columns(p,$('fmt').value);
+ const msg=[];if(p.bad)msg.push(p.bad+' filas no numéricas ignoradas');
+ let D=[],W=[],x=[],y=[],drop=0;const warn=[];
+ const ncol=p.rows.length?Math.max(...p.rows.slice(0,50).map(r=>r.length)):0,fsel=$('fmt').value;
+ if(p.rows.length&&fsel==='nat'&&ncol<3){$('dmsg').textContent=`El formato elegido espera 3 columnas (D, W, PPV) y el fichero tiene ${ncol}. Elige un formato x, y.`;return null}
+ if(p.rows.length&&fsel!=='nat'&&ncol>=3&&!(p.head&&p.head.some(v=>/^(x|sd|y|ppv)/.test(v))))warn.push(`El fichero tiene ${ncol} columnas y el formato elegido usa 2: se toman las dos primeras. Si son D, W, PPV, elige ese formato.`);
+ const cv={sd:v=>L10(v),log:v=>v,ln:v=>v/Math.LN10};
+ for(const r of p.rows){if(col.fmt!=='nat'){let a=r[col.ix],b=r[col.iy];if(col.fmt==='sd'&&!(a>0&&b>0)){drop++;continue}x.push(cv[col.fmt](a));y.push(cv[col.fmt](b))}else{const d=r[col.d],w=r[col.w],v=r[col.v];if(!(d>0&&w>0&&v>0)){drop++;continue}D.push(d);W.push(w);y.push(L10(v))}}
+ if(drop)msg.push(drop+' filas con valores ≤ 0 ignoradas');
+ if(drop>=Math.max(2,0.25*p.rows.length)&&fsel!=='log'&&fsel!=='ln')warn.push('Muchas filas tienen valores ≤ 0: ¿están los datos en logaritmos? Elige ese formato.');
+ if(fsel==='log'&&y.some(v=>v>5)||fsel==='ln'&&y.some(v=>v>11.5))warn.push('Hay valores de y demasiado grandes para ser logaritmos de PPV en mm/s: ¿elegiste bien el formato?');
+ {const seen=new Set();let dup=0;for(let i=0;i<y.length;i++){const k=fsel==='nat'?D[i]+'|'+W[i]+'|'+y[i]:x[i]+'|'+y[i];if(seen.has(k))dup++;else seen.add(k)}if(dup)warn.push(`${dup} registros duplicados: si son repeticiones por error, eliminarlas; inflan n y estrechan los límites.`)}
+ const nAll=y.length;for(const i of [...EXCL])if(i>=nAll)EXCL.delete(i);
+ const keep=[...Array(nAll).keys()].filter(i=>!EXCL.has(i)),all={D:D.slice(),W:W.slice(),y:y.slice(),x:x.slice()};
+ if(EXCL.size){y=keep.map(i=>all.y[i]);if(col.fmt==='nat'){D=keep.map(i=>all.D[i]);W=keep.map(i=>all.W[i])}else x=keep.map(i=>all.x[i]);msg.push(EXCL.size+' excluidos')}
+ const nat=col.fmt==='nat',bm=$('beta').value;
+ $('beta').querySelector('[value=fit]').disabled=!nat;if(!nat&&bm==='fit')$('beta').value='0.5';
+ $('betaInfo').hidden=nat;$('beta').querySelector('[value=fit]').textContent=nat?'β ajustado a los datos':'β ajustado (requiere D, W, PPV)';$('betaLab').innerHTML=nat?'Exponente β de la carga en SD = D / W<sup>β</sup>':'β (solo para convertir en la calculadora; x ya es la distancia escalada)';
+ const n=y.length;if(n<4){$('dmsg').textContent='Hacen falta al menos 4 registros válidos.';return null}
+ const lD=D.map(L10),lW=W.map(L10);
+ let f3=null,beta;
+ if(nat&&n>4)f3=ols3(lD,lW,y);
+ const m=$('beta').value;
+ if(m==='fit'){const sw=Math.sqrt(lW.reduce((a,v)=>a+(v-lW.reduce((p,q)=>p+q,0)/n)**2,0)/n);
+  if(!f3||!Number.isFinite(f3.beta)||sw<1e-6){f3=null;warn.push('No se puede ajustar β: la carga W no varía (o varía igual que D). Se usa β = 1/2.')}
+  else if(f3.beta<0.1||f3.beta>1.5)warn.push(`β ajustado = ${fmt(f3.beta,2)}, fuera de lo habitual (≈0,2–0,8): poco fiable, conviene fijar β.`)}
+ const bv=+$('betaV').value;if(m==='free'&&!(bv>0&&bv<=3))warn.push('β libre debe estar entre 0 y 3: se usa β = 1/2.');
+ else if(m==='free'&&(bv<0.2||bv>1))warn.push(`β = ${fmt(bv,2)} es poco habitual (≈0,2–0,8).`);
+ beta=m==='fit'?(f3?f3.beta:0.5):m==='free'?(bv>0&&bv<=3?bv:0.5):+m;
+ if(nat)x=lD.map((d,i)=>d-beta*lW[i]);
+ const allX=nat?all.D.map((d,i)=>L10(d)-beta*L10(all.W[i])):all.x;
+ if(!(Math.max(...x)-Math.min(...x)>1e-9)){$('dmsg').textContent='Todas las distancias escaladas son iguales: no se puede estimar la pendiente.';return null}
+ const f=ols(x,y);
+ if(!(f.b<0))warn.push('La pendiente sale positiva o nula (PPV no disminuye con la distancia): revisa los datos.');
+ else if(-f.b<0.5||-f.b>3)warn.push(`α = ${fmt(-f.b,2)} está fuera del rango habitual (≈1–2,5): revisa unidades, formato o datos.`);
+ if(f.r2<0.5)warn.push(`Ajuste pobre (R² = ${fmt(f.r2,2)}): los límites serán muy anchos.`);
+ if(n<15)warn.push(`Solo ${n} registros: los límites serán anchos y el bootstrap-t es inestable con tan pocos datos (puede dar márgenes varias veces mayores). Usa como curva de diseño la de teoría normal.`);
+ msg.unshift(n+' registros · '+$('fmt').selectedOptions[0].text);
+ $('dmsg').textContent=msg.join(' · ');$('warns').innerHTML=warn.map(w=>'<span>⚠ '+esc(w)+'</span>').join('');$('warns').hidden=!warn.length;
+ const nc=+$('nc').value,cob=+$('cob').value,B=Math.max(100,Math.min(20000,+$('B').value||1000)),z=qnorm(cob);
+ // residuos modificados
+ const h=x.map(v=>1/n+(v-f.xm)**2/f.sxx),res=x.map((v,i)=>y[i]-f.a-f.b*v);
+ let mr=res.map((r,i)=>r/Math.sqrt(Math.max(1e-9,1-h[i])));const mm=mr.reduce((a,b)=>a+b,0)/n;mr=mr.map(v=>v-mm);
+ // bootstrap por pares
+ const rnd=rng(+$('seed').value||1),ba=new Float64Array(B),bb=new Float64Array(B),bs=new Float64Array(B),bbeta=[];
+ const xb=new Float64Array(n),yb=new Float64Array(n),ub=new Float64Array(n),wb=new Float64Array(n);
+ for(let k=0;k<B;k++){for(let i=0;i<n;i++){const j=Math.floor(rnd()*n);xb[i]=x[j];yb[i]=y[j];if(f3){ub[i]=lD[j];wb[i]=lW[j]}}
+  const g=ols(xb,yb);if(!(g.sxx>1e-12&&g.s>1e-12)){k--;continue}ba[k]=g.a;bb[k]=g.b;bs[k]=g.s;if(f3){const g3=ols3(ub,wb,yb);if(g3&&Number.isFinite(g3.beta))bbeta.push(g3.beta)}}
+ const M=4000,pb=new Int32Array(M),pj=new Int32Array(M);for(let i=0;i<M;i++){pb[i]=Math.floor(rnd()*B);pj[i]=Math.floor(rnd()*n)}
+ const tq=qt(nc,n-2);
+ const band=(xx,which)=>{const yh=f.a+f.b*xx,h0=1/n+(xx-f.xm)**2/f.sxx;
+  if(which==='mean')return yh;
+  if(which==='predN')return yh+tq*f.s*Math.sqrt(1+h0);
+  if(which==='tolN')return yh+qnct(nc,n-2,z/Math.sqrt(h0))*Math.sqrt(h0)*f.s;
+  if(which==='predB'){const e=new Float64Array(M);for(let i=0;i<M;i++){const k=pb[i];e[i]=yh-(ba[k]+bb[k]*xx)+mr[pj[i]]}return yh+quant(e,nc)}
+  if(which==='tolB'){const e=new Float64Array(B);for(let k=0;k<B;k++)e[k]=(yh+z*f.s-(ba[k]+bb[k]*xx))/bs[k];return yh+quant(e,nc)*f.s}};
+ const xmin=Math.min(...x),xmax=Math.max(...x),span=xmax-xmin||1,g0=xmin-0.25*span,g1=xmax+0.25*span,G=90,grid=[];
+ for(let i=0;i<=G;i++){const xx=g0+(g1-g0)*i/G,o={x:xx};for(const k of['mean','predN','predB','tolN','tolB'])o[k]=band(xx,k);grid.push(o)}
+ // comparación de β
+ const cmp=[];
+ if(nat){const add=(lab,bt,k)=>{const xx=lD.map((d,i)=>d-bt*lW[i]),g=ols(xx,y);cmp.push({lab,beta:bt,K:10**g.a,alpha:-g.b,s:g.s,r2:g.r2,aic:n*Math.log(g.rss/n)+2*k})};
+  add('Cuadrática (1/2)',0.5,3);add('Cúbica (1/3)',1/3,3);if(m==='free')add('Libre',beta,3);if(f3)add('Ajustado',f3.beta,4)}
+ return{all:{x:allX,y:all.y,D:all.D,W:all.W,keep,n:nAll},n,x,y,D,W,nat,beta,f,f3,nc,cob,z,B,ba,bb,bs,bbeta,mr,h,grid,band,xmin,xmax,cmp,mode:m};
+}
+
+function ticks(lo,hi){const t=[];if(!(Number.isFinite(lo)&&Number.isFinite(hi))||hi-lo>40)return t;for(let e=Math.floor(lo)-1;e<=Math.ceil(hi)+1;e++)for(const m of[1,2,5]){const v=e+L10(m);if(v>=lo-1e-9&&v<=hi+1e-9)t.push({v,m})}return t}
+const lab=v=>{const n=10**v;return n>=1000?Math.round(n).toLocaleString('es-ES'):n>=1?String(+n.toPrecision(2)).replace('.',','):String(+n.toPrecision(1)).replace('.',',')};
+const vis={};SER.forEach(s=>vis[s.k]=!!s.on);
+$('legend').innerHTML=SER.map(s=>`<label><input type="checkbox" data-k="${s.k}" ${s.on?'checked':''}><span class="${s.dot?'':'sw'}" style="${s.dot?`width:9px;height:9px;border-radius:50%;background:${s.c};display:inline-block`:`border-color:${s.c};${s.da?'border-top-style:dashed':''};${s.thin?'opacity:.35;border-top-width:1px':''}`}"></span>${s.n}</label>`).join('');
+$('legend').addEventListener('change',e=>{vis[e.target.dataset.k]=e.target.checked;draw()});
+
+let geo=null;
+function draw(){
+ const s=$('sv');if(!R){s.innerHTML='';return}
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<520,ml=narrow?44:56,mr=14,mt=12,mb=44;
+ const g=R.grid,x0=g[0].x,x1=g[g.length-1].x;
+ const keys=['mean','predB','tolB','tolN','predN'].filter(k=>vis[k]);
+ let y0=Math.min(...R.y,...g.map(o=>o.mean)),y1=Math.max(...R.y,...g.flatMap(o=>[o.mean,...keys.map(k=>o[k])]).filter(Number.isFinite));
+ const pl=+$('plim').value;if(pl>0){y0=Math.min(y0,L10(pl));y1=Math.max(y1,L10(pl))}
+ const pad=(y1-y0)*0.05;y0-=pad;y1+=pad;
+ const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr),Y=v=>mt+(y1-v)/(y1-y0)*(H-mt-mb);
+ geo={X,Y,x0,x1,ml,mr,W};
+ let o=`<rect x="${X(R.xmin)}" y="${mt}" width="${X(R.xmax)-X(R.xmin)}" height="${H-mt-mb}" fill="var(--gr)"/>`;
+ const tx=ticks(x0,x1),ty=ticks(y0,y1);
+ for(const t of tx)o+=`<line x1="${X(t.v)}" x2="${X(t.v)}" y1="${mt}" y2="${H-mb}" stroke="var(--ln)" stroke-width="${t.m===1?1:.5}"/>`+((t.m===1||(!narrow&&t.m!==2)||tx.length<8)?`<text x="${X(t.v)}" y="${H-mb+18}" text-anchor="middle">${lab(t.v)}</text>`:'');
+ for(const t of ty)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t.v)}" y2="${Y(t.v)}" stroke="var(--ln)" stroke-width="${t.m===1?1:.5}"/>`+((t.m===1||ty.length<9)?`<text x="${ml-6}" y="${Y(t.v)+4}" text-anchor="end">${lab(t.v)}</text>`:'');
+ o+=`<text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink)">${R.nat?`SD = D / W^${fmt(R.beta,2)} (m/kg^β)`:'Distancia escalada SD (m/kg^β)'}</text>`;
+ o+=`<text transform="translate(13 ${(mt+H-mb)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink)">PPV (mm/s)</text>`;
+ if(vis.fan){const st=Math.max(1,Math.floor(R.B/60));for(let k=0;k<R.B;k+=st)o+=`<line x1="${X(x0)}" y1="${Y(R.ba[k]+R.bb[k]*x0)}" x2="${X(x1)}" y2="${Y(R.ba[k]+R.bb[k]*x1)}" stroke="var(--pr)" stroke-opacity=".12" stroke-width="1"/>`}
+ o+=`<clipPath id="cp"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}"/></clipPath><g clip-path="url(#cp)">`;
+ for(const sr of SER.filter(s=>s.w&&vis[s.k]).reverse()){const d=g.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p[sr.k]).toFixed(1)).join('');o+=`<path class="ln" d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w}" ${sr.da?`stroke-dasharray="${sr.da}"`:''}/>`}
+ if(vis.pts){const rr=R.n>200?2.2:3.6;R.st.forEach(q=>{const cx=X(q.x).toFixed(1),cy=Y(q.y).toFixed(1);
+  if(!q.inc)o+=`<g stroke="var(--mu)" stroke-width="1.4"><circle cx="${cx}" cy="${cy}" r="${rr+1.6}" fill="none"/><path d="M${cx-3.5} ${cy-3.5}l7 7m0 -7l-7 7"/></g>`;
+  else{o+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="var(--pr)" fill-opacity="${R.n>200?.45:.8}" stroke="var(--bg)" stroke-width=".8"/>`;if(q.flag)o+=`<circle cx="${cx}" cy="${cy}" r="${rr+4}" fill="none" stroke="var(--cr)" stroke-width="1.8"/>`}})}
+ if(pl>0){o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(L10(pl))}" y2="${Y(L10(pl))}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  if(Number.isFinite(R.xs)&&R.xs>x0&&R.xs<x1)o+=`<line x1="${X(R.xs)}" x2="${X(R.xs)}" y1="${Y(L10(pl))}" y2="${H-mb}" stroke="var(--cr)" stroke-dasharray="2 3"/><circle cx="${X(R.xs)}" cy="${Y(L10(pl))}" r="6" fill="none" stroke="var(--cr)" stroke-width="2"/>`;
+  o+=`<text x="${W-mr-6}" y="${Y(L10(pl))-7}" text-anchor="end" style="fill:var(--ink)">PPV límite ${fmt(pl,pl<10?1:0)} mm/s</text>`}
+ {const T=trueLaw();if(T&&!T.mismatch){o+=`<line x1="${X(x0)}" y1="${Y(T.a+T.b*x0)}" x2="${X(x1)}" y2="${Y(T.a+T.b*x1)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  if(Number.isFinite(T.q))o+=`<line x1="${X(x0)}" y1="${Y(T.a+T.b*x0+T.q)}" x2="${X(x1)}" y2="${Y(T.a+T.b*x1+T.q)}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="1 3"/>`;
+  o+=`<text x="${X(x0)+8}" y="${Y(T.a+T.b*x0)+(T.b<0?22:-10)}" style="fill:var(--ink)">ley real${Number.isFinite(T.q)?' · punteada: su cuantil '+fmt(R.cob*100,0)+' %':''}</text>`}
+  else if(T&&T.mismatch)o+=`<text x="${W-mr-6}" y="${mt+16}" text-anchor="end" style="fill:var(--ink)">La ley real usa β = ${fmt(TRUE.beta,2)}: elige ese β para verla</text>`}
+ o+=`</g><text x="${X(R.xmin)+6}" y="${mt+16}">rango de los datos</text><line id="cur" y1="${mt}" y2="${H-mb}" stroke="var(--mu)" stroke-width="1" visibility="hidden"/>`;
+ s.innerHTML=o;
+}
+const sv=$('sv');
+sv.addEventListener('pointermove',e=>{if(!R||!geo)return;const r=sv.getBoundingClientRect(),px=e.clientX-r.left;if(px<geo.ml||px>geo.W-geo.mr)return;
+ const xx=geo.x0+(px-geo.ml)/(geo.W-geo.ml-geo.mr)*(geo.x1-geo.x0),c=$('cur');c.setAttribute('x1',px);c.setAttribute('x2',px);c.setAttribute('visibility','visible');
+ const v=k=>sig(10**R.band(xx,k),3);
+ $('read').textContent=`SD ${sig(10**xx,3)} · media ${v('mean')} · predicción ${v('predB')} (normal ${v('predN')}) · tolerancia ${v('tolB')} (normal ${v('tolN')}) mm/s${xx<R.xmin||xx>R.xmax?' · extrapolación':''}`});
+sv.addEventListener('pointerleave',()=>{const c=$('cur');if(c)c.setAttribute('visibility','hidden')});
+function nearPt(e){if(!R||!geo||!R.st)return null;const r=sv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=14;
+ for(const q of R.st){const d=Math.hypot(geo.X(q.x)-px,geo.Y(q.y)-py);if(d<bd){bd=d;best=q}}return best}
+sv.addEventListener('click',e=>{const q=nearPt(e);if(!q)return;if(EXCL.has(q.i))EXCL.delete(q.i);else EXCL.add(q.i);run()});
+sv.addEventListener('pointermove',e=>{const q=nearPt(e);sv.style.cursor=q?'pointer':'';if(q)$('read').textContent=ptText(q)+' · clic para '+(q.inc?'excluir':'volver a incluir')});
+
+function solve(which,target){const f=x=>R.band(x,which)-target;let lo=R.xmin-4,hi=R.xmax+4;if(f(lo)*f(hi)>0)return NaN;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}return(lo+hi)/2}
+function calc(){
+ if(!R)return;const pl=+$('plim').value,which=$('curve').value,bt=R.beta;
+ $('betaC').value=+R.beta.toFixed(3);
+ R.xs=pl>0?solve(which,L10(pl)):NaN;const sd=10**R.xs,ext=R.xs<R.xmin||R.xs>R.xmax;
+ $('sdStar').innerHTML=Number.isFinite(sd)?`SD crítica = <b>${sig(sd,3)}</b> m/kg<sup>${fmt(bt,2)}</sup>${ext?' <span class="warn">· fuera del rango de los datos: extrapolación</span>':''}`:'<span class="warn">La curva no alcanza ese PPV.</span>';
+ const d=+$('dIn').value,w=+$('wIn').value;
+ $('wOut').textContent=Number.isFinite(sd)&&d>0?kgF((d/sd)**(1/bt))+' kg':'–';
+ $('dOut').textContent=Number.isFinite(sd)&&w>0?sig(sd*w**bt,3)+' m':'–';
+ const ds=[25,50,100,150,200,300,500,750,1000];
+ R.tab={head:['D (m)',...[0.5,1,2].map(fc=>`W máx (kg) PPV ${fc*pl} mm/s`)],rows:ds.map(dd=>[dd,...[0.5,1,2].map(fc=>{const sdd=10**solve(which,L10(fc*pl));return Number.isFinite(sdd)?kg2((dd/sdd)**(1/bt)):''})])};
+ $('tab').innerHTML='<thead><tr><th>D (m)</th>'+[0,1,2].map(j=>`<th>${[0.5,1,2][j]*pl>0?fmt([0.5,1,2][j]*pl,0):'–'} mm/s</th>`).join('')+'</tr></thead><tbody>'+
+  ds.map(dd=>'<tr><td>'+dd+'</td>'+[0.5,1,2].map(fc=>{const xs=solve(which,L10(fc*pl)),sdd=10**xs;return`<td>${Number.isFinite(sdd)?kgF((dd/sdd)**(1/bt)):'–'}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ $('tabNote').textContent=`W máx (kg en una ventana de ${+$('win').value||0} ms) para el PPV límite, su mitad y su doble, con la curva «${$('curve').selectedOptions[0].text}».`;
+ draw();drawWD();needLater();saveLater();
+ document.querySelectorAll('.vt').forEach(e=>e.textContent=+$('win').value||0);
+}
+
+function scatter(id,pts,opt){const s=$(id),W=s.clientWidth,H=s.clientHeight,ml=44,mr=10,mt=10,mb=34;
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]).concat(opt.hl||[]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*.05||1,py=(y1-y0)*.08||1;x0-=px;x1+=px;y0-=py;y1+=py;
+ const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr),Y=v=>mt+(y1-v)/(y1-y0)*(H-mt-mb);let o='';
+ const nt=(a,b,k)=>{const st=10**Math.floor(L10((b-a)/k)),m=[1,2,5,10].find(m=>(b-a)/(st*m)<=k)*st,t=[];for(let v=Math.ceil(a/m)*m;v<=b;v+=m)t.push(+v.toFixed(10));return t};
+ for(const t of nt(x0,x1,W<300?3:5))o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H-mb}" stroke="var(--ln)"/><text x="${X(t)}" y="${H-mb+16}" text-anchor="middle">${String(t).replace('.',',')}</text>`;
+ for(const t of nt(y0,y1,4))o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ln)"/><text x="${ml-5}" y="${Y(t)+4}" text-anchor="end">${String(t).replace('.',',')}</text>`;
+ (opt.hl||[]).forEach((v,i)=>o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${i?'var(--cr)':'var(--ink)'}" stroke-dasharray="${i?'4 3':''}"/>`);
+ if(opt.diag)o+=`<line x1="${X(x0)}" y1="${Y(x0)}" x2="${X(x1)}" y2="${Y(x1)}" stroke="var(--cr)"/>`;
+ pts.forEach((p,i)=>o+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${pts.length>200?2:3.2}" fill="${opt.flag&&opt.flag[i]?'var(--cr)':'var(--pr)'}" fill-opacity="${opt.flag&&opt.flag[i]?1:.7}"/>`);
+ o+=`<text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle">${opt.xl}</text>`;s.innerHTML=o}
+function hist(id,vals,mark,xl){const s=$(id),W=s.clientWidth,H=s.clientHeight,ml=10,mr=10,mt=24,mb=34;if(!vals.length){s.innerHTML='';return}
+ const lo=quant(vals,0.005),hi=quant(vals,0.995),nb=30,c=new Array(nb).fill(0);vals.forEach(v=>{const i=Math.floor((v-lo)/(hi-lo)*nb);if(i>=0&&i<nb)c[i]++});const cm=Math.max(...c);
+ const X=v=>ml+(v-lo)/(hi-lo)*(W-ml-mr),bw=(W-ml-mr)/nb;let o='';
+ c.forEach((v,i)=>o+=`<rect x="${(ml+i*bw+.5).toFixed(1)}" y="${(H-mb-v/cm*(H-mt-mb)).toFixed(1)}" width="${(bw-1).toFixed(1)}" height="${(v/cm*(H-mt-mb)).toFixed(1)}" fill="var(--pr)" fill-opacity=".55"/>`);
+ const q1=quant(vals,0.05),q2=quant(vals,0.95);
+ for(const [v,t] of [[q1,'5 %'],[q2,'95 %']])o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${H-mb}" stroke="var(--mu)" stroke-dasharray="3 3"/><text x="${X(v)}" y="${mt-8}" text-anchor="middle">${fmt(v,2)}</text>`;
+ o+=`<line x1="${X(mark)}" x2="${X(mark)}" y1="${mt}" y2="${H-mb}" stroke="var(--cr)" stroke-width="2"/>`;
+ o+=`<text x="${X(lo)}" y="${H-mb+16}">${fmt(lo,2)}</text><text x="${X(hi)}" y="${H-mb+16}" text-anchor="end">${fmt(hi,2)}</text><text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle">${xl}</text>`;s.innerHTML=o}
+function diag(){if(!R)return;const sr=R.mr.map(v=>v/R.f.s);
+ const inc=R.st.filter(q=>q.inc);scatter('d1',inc.map(q=>[q.x,q.r]),{xl:'log₁₀ SD',hl:[0,R.z*R.f.s],flag:inc.map(q=>q.flag)});outTable();
+ const o=[...sr].sort((a,b)=>a-b),n=o.length;scatter('d2',o.map((v,i)=>[qnorm((i+0.5)/n),v]),{xl:'cuantil normal teórico',diag:1});
+ if(R.mode==='fit'&&R.bbeta.length){$('d3t').textContent='Distribución bootstrap de β';hist('d3',R.bbeta,R.beta,'β (líneas: percentiles 5 y 95 %)')}
+ else{$('d3t').textContent='Distribución bootstrap de α';hist('d3',Array.from(R.bb,v=>-v),-R.f.b,'α (líneas: percentiles 5 y 95 %)')}}
+
+function header(){const f=R.f,K=10**f.a,al=-f.b,xm=f.xm,kt=R.band(xm,'tolB')-f.a-f.b*xm;
+ $('law').innerHTML=R.nat?`PPV = ${sig(K,4)} · (D / W<sup>${fmt(R.beta,2)}</sup>)<sup>−${fmt(al,3)}</sup>`:`PPV = ${sig(K,4)} · SD<sup>−${fmt(al,3)}</sup> <span style="font-size:.6em;color:var(--mu)">(SD = D / W<sup>${fmt(R.beta,2)}</sup> para convertir)</span>`;
+ const bq=R.mode==='fit'&&R.bbeta.length?` β ajustado = ${fmt(R.beta,3)} (IC 90 % bootstrap ${fmt(quant(R.bbeta,.05),2)}–${fmt(quant(R.bbeta,.95),2)}).`:'';
+ $('finding').textContent=`Con ${R.n} registros, el límite de tolerancia bootstrap-t (cobertura ${fmt(R.cob*100,1)} %, confianza ${fmt(R.nc*100,0)} %) queda ×${fmt(10**kt,2)} por encima de la ley media en el centro de los datos.${bq}`;
+ const k=[['K',sig(K,4)],['α',fmt(al,3)],['β'+(R.nat?'':' (solo conversión)'),fmt(R.beta,3)],['s (log₁₀)',fmt(f.s,3)],['R²',fmt(f.r2,3)],['n',R.n],['K de diseño (tol.)',sig(10**(f.a+kt),4)]];
+ $('kpis').innerHTML=k.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
+function table(){if(!R.nat){$('cmp').innerHTML='';$('cmpNote').textContent='Disponible con datos en unidades naturales (D, W, PPV).';return}
+ const best=Math.min(...R.cmp.map(c=>c.aic));
+ $('cmp').innerHTML='<thead><tr><th>Escala</th><th>β</th><th>K</th><th>α</th><th>s</th><th>R²</th><th>AIC</th></tr></thead><tbody>'+R.cmp.map(c=>`<tr class="${c.aic===best?'best':''}"><td>${c.lab}</td><td>${fmt(c.beta,3)}</td><td>${sig(c.K,4)}</td><td>${fmt(c.alpha,3)}</td><td>${fmt(c.s,3)}</td><td>${fmt(c.r2,3)}</td><td>${fmt(c.aic,1)}</td></tr>`).join('')+'</tbody>';
+ $('cmpNote').textContent='Menor AIC = mejor compromiso entre ajuste y número de parámetros (β ajustado cuenta un parámetro más). Diferencias de AIC menores de 2 no distinguen los modelos.'}
+function outCsv(){const g=[],N=24;for(let i=0;i<=N;i++){const x=R.xmin+(R.xmax-R.xmin)*i/N;g.push([x,...['mean','predN','predB','tolN','tolB'].map(k=>R.band(x,k))])}
+ const hd='log10_SD;SD;log10_PPV_media;PPV_media;PPV_pred_normal;PPV_pred_bootstrap;PPV_tol_normal;PPV_tol_bootstrap_t';
+ $('out').value=`# K=${10**R.f.a}; alfa=${-R.f.b}; beta=${R.beta}; s=${R.f.s}; n=${R.n}; nc=${R.nc}; cobertura=${R.cob}; B=${R.B}\n`+hd+'\n'+g.map(r=>[r[0],10**r[0],r[1],...r.slice(1).map(v=>10**v)].map(numES).join(';')).join('\n')}
+
+
+const PAL=['#0b4f8a','#c1121f','#2a7f62','#7a5a00','#6b3fa0','#3d4450'];
+let wdUser=false,wdG=null;
+function thrList(){return $('thr').value.split(/[;\s]+/).map(v=>+v.replace(',','.')).filter(v=>v>0).slice(0,6)}
+function drawWD(){
+ const s=$('wd');if(!R){s.innerHTML='';return}
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<520,ml=narrow?48:60,mr=narrow?64:84,mt=14,mb=44,lg=$('wdlog').checked;
+ const bt=R.beta,mm=$('wdm').value,kt='tol'+mm,kp='pred'+mm;
+ let d0=+$('d0').value,d1=+$('d1i').value;if(!(d0>0))d0=lg?1:0;if(!(d1>d0))d1=d0+100;
+ const th=thrList(),cur=th.map((v,i)=>({v,c:PAL[i%PAL.length],st:10**solve(kt,L10(v)),sp:10**solve(kp,L10(v))}));
+ const Wf=(D,sd)=>(D/sd)**(1/bt),N=80,Ds=[...Array(N+1)].map((_,i)=>lg?10**(L10(Math.max(d0,1e-3))+(L10(d1)-L10(Math.max(d0,1e-3)))*i/N):d0+(d1-d0)*i/N);
+ let wmax=0;cur.forEach(c=>{if(Number.isFinite(c.sp))wmax=Math.max(wmax,Wf(d1,c.sp))});if(!(wmax>0)){s.innerHTML='';return}
+ let wmin=lg?Math.min(...cur.filter(c=>Number.isFinite(c.st)).map(c=>Wf(Ds[0],c.st))):0;if(!(wmin>0)&&lg)wmin=wmax/1e4;
+ if(lg)wmin=Math.max(wmin,wmax/1e5);
+ const X=lg?v=>ml+(L10(v)-L10(Ds[0]))/(L10(d1)-L10(Ds[0]))*(W-ml-mr):v=>ml+(v-d0)/(d1-d0)*(W-ml-mr);
+ const y0=lg?L10(wmin):0,y1=lg?L10(wmax)+0.05:wmax*1.05,Y=v=>{const u=lg?L10(Math.max(v,1e-12)):v;return mt+(y1-u)/(y1-y0)*(H-mt-mb)};
+ wdG={X,Ds,cur,Wf,ml,mr,W,lg,d0,d1};
+ let o=`<clipPath id="cw"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}"/></clipPath>`;
+ const lt=(a,b,k)=>{const st=10**Math.floor(L10((b-a)/k)),m=[1,2,5,10].find(m=>(b-a)/(st*m)<=k)*st,t=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-9;v+=m)t.push(+v.toFixed(8));return t};
+ const fx=v=>v>=1000?Math.round(v).toLocaleString('es-ES'):String(+v.toPrecision(3)).replace('.',',');
+ if(lg){for(const t of ticks(L10(Ds[0]),L10(d1)))o+=`<line x1="${X(10**t.v)}" x2="${X(10**t.v)}" y1="${mt}" y2="${H-mb}" stroke="var(--ln)" stroke-width="${t.m===1?1:.5}"/>`+(t.m===1||!narrow?`<text x="${X(10**t.v)}" y="${H-mb+18}" text-anchor="middle">${lab(t.v)}</text>`:'');
+  for(const t of ticks(y0,y1))o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(10**t.v)}" y2="${Y(10**t.v)}" stroke="var(--ln)" stroke-width="${t.m===1?1:.5}"/>`+(t.m===1?`<text x="${ml-6}" y="${Y(10**t.v)+4}" text-anchor="end">${lab(t.v)}</text>`:'')}
+ else{for(const t of lt(d0,d1,narrow?4:8))o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H-mb}" stroke="var(--ln)"/><text x="${X(t)}" y="${H-mb+18}" text-anchor="middle">${fx(t)}</text>`;
+  for(const t of lt(0,y1,6))o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ln)"/><text x="${ml-6}" y="${Y(t)+4}" text-anchor="end">${fx(t)}</text>`}
+ o+=`<text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink)">Distancia D (m)</text><text transform="translate(13 ${(mt+H-mb)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink)">W máx (kg en ${+$('win').value||0} ms)</text><g clip-path="url(#cw)">`;
+ const pth=sd=>Ds.map((D,i)=>(i?'L':'M')+X(D).toFixed(1)+' '+Y(Wf(D,sd)).toFixed(1)).join('');
+ cur.forEach(c=>{if(Number.isFinite(c.st)&&Number.isFinite(c.sp))o+=`<path d="${pth(c.sp)}L${Ds.slice().reverse().map(D=>X(D).toFixed(1)+' '+Y(Wf(D,c.st)).toFixed(1)).join('L')}Z" fill="${c.c}" fill-opacity=".10"/>`});
+ cur.forEach(c=>{if(Number.isFinite(c.sp))o+=`<path d="${pth(c.sp)}" fill="none" stroke="${c.c}" stroke-width="1.6" stroke-dasharray="6 4"/>`;if(Number.isFinite(c.st))o+=`<path d="${pth(c.st)}" fill="none" stroke="${c.c}" stroke-width="2.6"/>`});
+ const dI=+$('dIn').value,pl=+$('plim').value;
+ o+=`</g>`;
+ const lb=cur.filter(c=>Number.isFinite(c.st)).map(c=>({c,y:Math.max(mt+10,Math.min(H-mb,Y(Wf(d1,c.st))+4))})).sort((u,v)=>u.y-v.y);
+ for(let i=1;i<lb.length;i++)lb[i].y=Math.max(lb[i].y,lb[i-1].y+16);
+ lb.forEach(l=>o+=`<text x="${W-mr+6}" y="${l.y}" style="fill:${l.c.c};font-weight:600">${fmt(l.c.v,l.c.v<10?1:0)} mm/s</text>`);
+ o+=`<line id="wdc" y1="${mt}" y2="${H-mb}" stroke="var(--mu)" visibility="hidden"/>`;
+ s.innerHTML=o;
+ const bad=cur.filter(c=>!Number.isFinite(c.st)).map(c=>c.v);
+ $('wdNote').innerHTML=`β = ${fmt(bt,3)} · ${mm==='B'?'bootstrap':'teoría normal'} · nivel de confianza ${fmt(R.nc*100,0)} %, cobertura ${fmt(R.cob*100,1)} %.`+(bad.length?` <span class="warn">Sin solución para ${bad.join(', ')} mm/s.</span>`:'')+(cur.some(c=>Math.log10(c.st)<R.xmin||Math.log10(c.st)>R.xmax)?' <span class="warn">Algún umbral cae fuera del rango de SD de los datos (extrapolación).</span>':'');
+}
+$('wd').addEventListener('pointermove',e=>{if(!wdG)return;const r=$('wd').getBoundingClientRect(),px=e.clientX-r.left,g=wdG;if(px<g.ml||px>g.W-g.mr)return;
+ const t=(px-g.ml)/(g.W-g.ml-g.mr),D=g.lg?10**(L10(g.Ds[0])+(L10(g.d1)-L10(g.Ds[0]))*t):g.d0+(g.d1-g.d0)*t,c=$('wdc');c.setAttribute('x1',px);c.setAttribute('x2',px);c.setAttribute('visibility','visible');
+ $('wdRead').textContent=`D = ${sig(D,3)} m · `+g.cur.map(k=>`${fmt(k.v,k.v<10?1:0)} mm/s: ${kgF(g.Wf(D,k.st))} kg (tolerancia), ${kgF(g.Wf(D,k.sp))} kg (predicción)`).join(' · ')});
+['thr','wdm','wdlog'].forEach(id=>$(id).addEventListener('input',drawWD));
+['d0','d1i'].forEach(id=>$(id).addEventListener('input',()=>{wdUser=true;drawWD()}));
+$('win').addEventListener('input',calc);
+
+// ---------- verificación por simulación ----------
+let simTok=0;
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function simulate(){
+ if(!R)return;const R0=R,tok=++simTok,k=Math.max(50,Math.min(5000,+$('sk').value||500)),B=Math.max(100,Math.min(5000,+$('sB').value||500));
+ const n=Math.max(5,Math.round(+$('sn').value||R0.n)),fixed=n===R0.n,nc=R0.nc,z=R0.z,a=R0.f.a,b=R0.f.b,s0=R0.f.s;
+ const EX=[0,.25,.5,.75,1].map(t=>R0.xmin+(R0.xmax-R0.xmin)*t),P=EX.length,mu=EX.map(x=>a+b*x),q=mu.map(m=>m+z*s0),tq=qt(nc,n-2),NPG=25,M=1000;
+ // tabla del factor de tolerancia normal en función de h0
+ const TL=[],lh0=Math.log(1/n),lh1=Math.log(60),NT=70;
+ for(let i=0;i<=NT;i++){const h=Math.exp(lh0+(lh1-lh0)*i/NT);TL.push(z>1e-6?qnct(nc,n-2,z/Math.sqrt(h))*Math.sqrt(h):tq*Math.sqrt(h))}
+ const kN=h=>{const u=(Math.log(h)-lh0)/(lh1-lh0)*NT,i=Math.max(0,Math.min(NT-1,Math.floor(u))),f=Math.min(1,Math.max(0,u-i));return TL[i]+(TL[i+1]-TL[i])*f};
+ const keys=['predN','predB','tolN','tolB'],acc={},fac={};keys.forEach(m=>{acc[m]=0;fac[m]=0});
+ const rnd=rng((+$('seed').value||1)*7919+n),x=new Float64Array(n),y=new Float64Array(n),xb=new Float64Array(n),yb=new Float64Array(n);
+ const ba=new Float64Array(B),bb=new Float64Array(B),bs=new Float64Array(B),e=new Float64Array(M),kb=new Float64Array(B),dr=new Float64Array(n),qq=new Float64Array(NPG);
+ let done=0;$('simGo').disabled=true;$('simMsg').textContent='Simulando…';
+ const step=()=>{if(tok!==simTok)return;const t0=performance.now();
+  while(done<k&&performance.now()-t0<60){
+   let sp=0;do{for(let i=0;i<n;i++)x[i]=fixed?R0.x[i]:R0.x[Math.floor(rnd()*R0.n)];sp=Math.max(...x)-Math.min(...x)}while(sp<1e-6);
+   for(let i=0;i<n;i++)y[i]=a+b*x[i]+s0*gauss(rnd);
+   const f=ols(x,y),r=new Float64Array(n),mr=new Float64Array(n);let mm=0;
+   for(let i=0;i<n;i++){r[i]=y[i]-f.a-f.b*x[i];const h=1/n+(x[i]-f.xm)**2/f.sxx;mr[i]=r[i]/Math.sqrt(Math.max(1e-9,1-h));mm+=mr[i]}mm/=n;for(let i=0;i<n;i++)mr[i]-=mm;
+   for(let j=0;j<B;j++){for(let i=0;i<n;i++){const u=Math.floor(rnd()*n);xb[i]=x[u];yb[i]=y[u]}const g=ols(xb,yb);if(!(g.sxx>1e-12&&g.s>1e-12)){j--;continue}ba[j]=g.a;bb[j]=g.b;bs[j]=g.s>0?g.s:1e-9}
+   for(let p=0;p<P;p++){const xx=EX[p],yh=f.a+f.b*xx,h0=1/n+(xx-f.xm)**2/f.sxx,L={};
+    L.predN=yh+tq*f.s*Math.sqrt(1+h0);L.tolN=yh+kN(h0)*f.s;
+    for(let i=0;i<M;i++){const j=Math.floor(rnd()*B);e[i]=yh-(ba[j]+bb[j]*xx)+mr[Math.floor(rnd()*n)]}L.predB=yh+quant(e,nc);
+    for(let j=0;j<B;j++)kb[j]=(yh+z*f.s-(ba[j]+bb[j]*xx))/bs[j];L.tolB=yh+quant(kb,nc)*f.s;
+    acc.predN+=pnorm((L.predN-mu[p])/s0);acc.predB+=pnorm((L.predB-mu[p])/s0);
+    for(const m of['tolN','tolB'])acc[m]+=L[m]>=q[p]?1:0;
+    for(const m of keys)fac[m]+=L[m]-yh}
+   done++}
+  $('simBar').style.width=(100*done/k).toFixed(1)+'%';
+  if(done<k){setTimeout(step,0);return}
+  $('simGo').disabled=false;
+  const names={predN:'Predicción, teoría normal',predB:'Predicción, bootstrap',tolN:'Tolerancia, teoría normal',tolB:'Tolerancia, bootstrap-t'};
+  const lo=0.5,sc=v=>Math.max(0,Math.min(100,(v-lo)/(1-lo)*100));
+  const row=m=>{const v=acc[m]/(k*P),se=Math.sqrt(v*(1-v)/k),f=10**(fac[m]/(k*P)),bad=v+1.96*se<nc-0.01;
+   return`<div class="sr"><span>${names[m]}</span><span class="sc"><span class="t" style="left:${sc(nc)}%"></span><span class="ci" style="left:${sc(v-1.96*se)}%;width:${sc(v+1.96*se)-sc(v-1.96*se)}%"></span><span class="d${bad?' bad':''}" style="left:${sc(v)}%"></span></span><span class="num${bad?' warn':''}">${fmt(v*100,1)} %</span><span class="num">×${fmt(f,2)}</span></div>`};
+  const hd=t=>`<div class="sr h" style="display:grid"><b style="color:var(--ink);font-size:15px">${t}</b><span></span><span class="num">Alcanzado</span><span class="num">Factor medio</span></div>`;
+  $('simRes').innerHTML=hd(`Predicción: cobertura media (objetivo ${fmt(nc*100,0)} %)`)+row('predN')+row('predB')+hd(`Tolerancia: confianza de cubrir el ${fmt(R0.cob*100,1)} % (objetivo ${fmt(nc*100,0)} %)`)+row('tolN')+row('tolB')+
+   `<p class="note">Escala de 50 % a 100 % · k = ${k}, n = ${n}${fixed?' (SD de los datos)':' (SD remuestreadas)'}, B = ${B} · modelo verdadero: log₁₀ PPV = ${fmt(a,3)} − ${fmt(-b,3)} · log₁₀ SD, σ = ${fmt(s0,3)}, cobertura ${fmt(R0.cob*100,1)} %.</p>`;
+  simLast={k,n,B,nc,cob:R0.cob,fixed,rows:keys.map(m=>{const v=acc[m]/(k*P);return[names[m],m.startsWith('pred')?'cobertura media':'confianza',nc,v,Math.sqrt(v*(1-v)/k),10**(fac[m]/(k*P))]})};
+  $('simMsg').textContent=`Hecho: ${k} muestras simuladas.`;saveLater()};
+ setTimeout(step,0);
+}
+$('simGo').addEventListener('click',simulate);
+function simReset(){simTok++;simLast=null;$('simGo').disabled=false;$('simBar').style.width='0';if(R)$('sn').placeholder=R.n;$('simRes').innerHTML='<p class="note">Pulsa «Simular». Con k = 500 y B = 500 tarda unos segundos.</p>'}
+
+// ---------- vaciar, generar, deshacer ----------
+let TRUE=null,UNDO=null;
+function snap(){return{data:$('data').value,fmt:$('fmt').value,beta:$('beta').value,betaV:$('betaV').value,excl:[...EXCL],TRUE}}
+function askConfirm(box,text,yes){const b=$(box);b.innerHTML=`<div class="cfm" role="alertdialog"><span>${esc(text)}</span><button class="pri">Sí, continuar</button><button>Cancelar</button></div>`;
+ const [y,n]=b.querySelectorAll('button');y.focus();y.onclick=()=>{b.innerHTML='';yes()};n.onclick=()=>{b.innerHTML=''}}
+function nRows(){return parse($('data').value).rows.length}
+function setUndo(){UNDO=snap();$('undo').hidden=false}
+$('undo').addEventListener('click',()=>{if(!UNDO)return;const u=UNDO;UNDO=null;$('undo').hidden=true;$('data').value=u.data;$('fmt').value=u.fmt;$('beta').value=u.beta;$('betaV').value=u.betaV;EXCL.clear();u.excl.forEach(i=>EXCL.add(i));TRUE=u.TRUE;run();$('dmsg').textContent='Datos restaurados. '+$('dmsg').textContent});
+$('clr').addEventListener('click',()=>{const k=nRows();if(!k){return}askConfirm('cfmData',`Se borrarán los ${k} registros cargados.`,()=>{setUndo();$('data').value='';EXCL.clear();TRUE=null;run();$('dmsg').textContent='Datos vaciados. Pega o carga nuevos datos (o pulsa «Deshacer»).'})});
+function generate(){const K=+$('gK').value,al=+$('gA').value,be=+$('gBe').value,sg=+$('gS').value,n=Math.round(+$('gN').value),d0=+$('gD0').value,d1=+$('gD1').value,w0=+$('gW0').value,w1=+$('gW1').value,et=$('gE').value,fm=$('gF').value;
+ const bad=!(K>0)?'K':!(al>0)?'α':!(be>=0)?'β':!(sg>=0)?'σ':!(n>=5&&n<=5000)?'número de puntos (5 a 5000)':!(d0>0&&d1>d0)?'rango de D':!(w0>0&&w1>=w0)?'rango de W':'';
+ if(bad){$('gMsg').innerHTML=`<span class="warn">Revisa ${bad}.</span>`;return}
+ const r=rng(+$('gSeed').value||1),a=L10(K),lines=[fm==='nat'?'D\tW\tPPV':'x\ty'];
+ for(let i=0;i<n;i++){const D=10**(L10(d0)+(L10(d1)-L10(d0))*r()),W=w0+(w1-w0)*r(),x=L10(D)-be*L10(W);
+  let e=gauss(r);if(et==='t3'){const c=gauss(r)**2+gauss(r)**2+gauss(r)**2;e=e/Math.sqrt(c/3)/Math.sqrt(3)}
+  e*=sg;if(et==='out'&&r()<0.05)e+=3*sg;const y=a-al*x+e;
+  lines.push(fm==='nat'?`${+D.toPrecision(4)}\t${+W.toPrecision(4)}\t${+(10**y).toPrecision(4)}`:`${x.toFixed(5)}\t${y.toFixed(5)}`)}
+ setUndo();$('data').value=lines.join('\n');$('fmt').value=fm;EXCL.clear();
+ if(fm==='nat'){const opt=[...$('beta').options].find(o=>o.value!=='free'&&o.value!=='fit'&&Math.abs(+o.value-be)<1e-6);if(opt)$('beta').value=opt.value;else{$('beta').value='free';$('betaV').value=be}}
+ TRUE={a,b:-al,beta:be,sg,et};run();
+ $('gMsg').textContent=`Generados ${n} registros con PPV = ${sig(K,4)} · (D/W^${fmt(be,2)})^−${fmt(al,2)}, σ = ${fmt(sg,2)}. La ley real se dibuja en negro discontinuo.`;
+ $('chart').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('gGo').addEventListener('click',()=>{const k=nRows();if(k)askConfirm('cfmGen',`Se sustituirán los ${k} registros cargados por datos simulados (podrás deshacerlo).`,generate);else generate()});
+function trueLaw(){if(!TRUE||!R)return null;if(R.nat&&Math.abs(R.beta-TRUE.beta)>1e-6)return{mismatch:true};
+ const q=TRUE.et==='norm'?R.z*TRUE.sg:TRUE.et==='t3'?qt(R.cob,3)/Math.sqrt(3)*TRUE.sg:NaN;return{a:TRUE.a,b:TRUE.b,q}}
+
+// ---------- atípicos ----------
+const EXCL=new Set();
+function stats(){const f=R.f,n=R.n,a=R.all,inc=new Set(a.keep),cookL=4/n;
+ R.st=a.x.map((x,i)=>{const yh=f.a+f.b*x,r=a.y[i]-yh,h=1/n+(x-f.xm)**2/f.sxx,o={i,x,y:a.y[i],r,h,inc:inc.has(i)};
+  if(o.inc){const ri=r/(f.s*Math.sqrt(Math.max(1e-9,1-h)));o.ri=ri;o.t=ri*Math.sqrt(Math.max(0,(n-3)/Math.max(1e-9,n-2-ri*ri)));o.cook=ri*ri/2*h/Math.max(1e-9,1-h);o.out=Math.abs(o.t)>3;o.infl=o.cook>cookL;o.flag=o.out||o.infl}
+  else{o.t=r/(f.s*Math.sqrt(1+h));o.flag=false}
+  return o})}
+function ptText(q){const a=R.all;return`Registro ${q.i+1}: `+(R.nat?`D ${sig(a.D[q.i],3)} m, W ${kgF(a.W[q.i])} kg, `:'')+`PPV ${sig(10**q.y,3)} mm/s, SD ${sig(10**q.x,3)} · t = ${fmt(q.t,2)}`+(q.inc?` · Cook ${fmt(q.cook,3)}`:' (excluido)')}
+function outTable(){const L=R.st.filter(q=>q.flag||!q.inc);
+ if(!L.length){$('outT').innerHTML='<tbody><tr><td>Ningún registro supera los criterios.</td></tr></tbody>';return}
+ $('outT').innerHTML='<thead><tr><th>Registro</th>'+(R.nat?'<th>D (m)</th><th>W (kg)</th>':'')+'<th>PPV (mm/s)</th><th>SD</th><th>t</th><th>Cook</th><th>Estado</th><th></th></tr></thead><tbody>'+
+  L.map(q=>`<tr><td>${q.i+1}</td>`+(R.nat?`<td>${sig(R.all.D[q.i],3)}</td><td>${kgF(R.all.W[q.i])}</td>`:'')+`<td>${sig(10**q.y,3)}</td><td>${sig(10**q.x,3)}</td><td>${fmt(q.t,2)}</td><td>${q.inc?fmt(q.cook,3):'–'}</td><td>${!q.inc?'excluido':[q.out?'atípico':'',q.infl?'influyente':''].filter(Boolean).join(', ')}</td><td><button class="mini" data-tog="${q.i}">${q.inc?'Excluir':'Incluir'}</button></td></tr>`).join('')+'</tbody>'}
+$('outT').addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const i=+b.dataset.tog;if(EXCL.has(i))EXCL.delete(i);else EXCL.add(i);run()});
+$('exAll').addEventListener('click',()=>{if(!R)return;R.st.filter(q=>q.flag).forEach(q=>EXCL.add(q.i));run()});
+$('incAll').addEventListener('click',()=>{EXCL.clear();run()});
+// ---------- registros necesarios ----------
+let needData=null;
+function need(){const s=$('nd');if(!R){s.innerHTML='';return}
+ const f=R.f,n0=R.n,vx=f.sxx/n0,nc=R.nc,z=R.z,pl=+$('plim').value,D=+$('dIn').value,bt=R.beta;
+ if(!(pl>0&&D>0)){s.innerHTML='';$('needT').innerHTML='';$('needNote').textContent='Indica PPV límite y distancia en la calculadora.';return}
+ const Lp=L10(pl),solveX=kf=>{let x=f.xm;for(let it=0;it<6;it++){const h=1/nn+(x-f.xm)**2/(nn*vx);x=(Lp-f.a-kf(h)*f.s)/f.b}return x};
+ let nn;const Wof=x=>(D/10**x)**(1/bt);
+ const ns=[];for(let v=Math.max(6,Math.round(n0/4));v<=Math.max(40,n0*8);v=Math.max(v+1,Math.round(v*1.18)))ns.push(v);if(!ns.includes(n0))ns.push(n0);ns.sort((a,b)=>a-b);
+ const rows=ns.map(v=>{nn=v;const tq=qt(nc,v-2);const xt=solveX(h=>z>1e-6?qnct(nc,v-2,z/Math.sqrt(h))*Math.sqrt(h):tq*Math.sqrt(h)),xp=solveX(h=>tq*Math.sqrt(1+h));return{n:v,wt:Wof(xt),wp:Wof(xp)}});
+ const wInfT=Wof((Lp-f.a-z*f.s)/f.b),wInfP=Wof((Lp-f.a-qnorm(nc)*f.s)/f.b),cur=rows.find(r=>r.n===n0);
+ const wB=Number.isFinite(solve('tolB',Lp))?Wof(solve('tolB',Lp)):NaN;
+ if(!rows.every(r=>Number.isFinite(r.wt)&&Number.isFinite(r.wp)&&r.wt>0)||!Number.isFinite(wInfT)){s.innerHTML='';$('needT').innerHTML='';needData=null;$('needNote').textContent='No se puede calcular con estos datos y este PPV límite (revisa formato, unidades y pendiente).';return}
+ needData={head:['n','W máx tolerancia (kg)','W máx predicción (kg)'],rows:rows.map(r=>[r.n,kg2(r.wt),kg2(r.wp)])};
+ const W=s.clientWidth,H=s.clientHeight,ml=52,mr=narrowR(W),mt=14,mb=44,n1=ns[0],n2=ns[ns.length-1];
+ const ymax=Math.max(...[wInfP,wInfT,...rows.map(r=>r.wp),...rows.map(r=>r.wt)].filter(Number.isFinite))*1.08,ymin=0;
+ const X=v=>ml+(L10(v)-L10(n1))/(L10(n2)-L10(n1))*(W-ml-mr),Y=v=>mt+(ymax-v)/(ymax-ymin)*(H-mt-mb);
+ let o='';const lt=(a,b,k)=>{const st=10**Math.floor(L10((b-a)/k)),m=[1,2,5,10].find(m=>(b-a)/(st*m)<=k)*st,t=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-9;v+=m)t.push(+v.toFixed(8));return t};
+ for(const t of lt(0,ymax,5))o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ln)"/><text x="${ml-6}" y="${Y(t)+4}" text-anchor="end">${String(+t.toPrecision(3)).replace('.',',')}</text>`;
+ for(const t of [5,10,20,50,100,200,500,1000,2000,5000].filter(v=>v>=n1&&v<=n2))o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H-mb}" stroke="var(--ln)"/><text x="${X(t)}" y="${H-mb+18}" text-anchor="middle">${t}</text>`;
+ o+=`<text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink)">Número de registros n</text><text transform="translate(13 ${(mt+H-mb)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink)">W máx (kg) a ${sig(D,3)} m</text>`;
+ for(const [w,c,t] of [[wInfT,'var(--cr)','límite n → ∞'],[wInfP,'var(--pd)','']])if(Number.isFinite(w)&&w<ymax)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(w)}" y2="${Y(w)}" stroke="${c}" stroke-dasharray="2 3"/>`+(t?`<text x="${W-mr-4}" y="${Y(w)-6}" text-anchor="end">${t}</text>`:'');
+ const pth=k=>rows.map((r,i)=>(i?'L':'M')+X(r.n).toFixed(1)+' '+Y(r[k]).toFixed(1)).join('');
+ o+=`<path d="${pth('wp')}" fill="none" stroke="var(--pd)" stroke-width="2" stroke-dasharray="6 4"/><path d="${pth('wt')}" fill="none" stroke="var(--cr)" stroke-width="2.6"/>`;
+ {let yt=Y(rows[rows.length-1].wt)+4,yp=Y(rows[rows.length-1].wp)+4;if(Math.abs(yt-yp)<16){if(yt<yp)yp=yt+16;else yt=yp+16}yt=Math.max(mt+10,yt);yp=Math.max(mt+10,yp);o+=`<text x="${W-mr+6}" y="${yt}" style="fill:var(--cr);font-weight:600">${W<520?'tol.':'tolerancia'}</text><text x="${W-mr+6}" y="${yp}" style="fill:var(--pd);font-weight:600">${W<520?'pred.':'predicción'}</text>`}
+ if(cur){o+=`<line x1="${X(n0)}" x2="${X(n0)}" y1="${mt}" y2="${H-mb}" stroke="var(--ink)" stroke-dasharray="2 3"/><circle cx="${X(n0)}" cy="${Y(cur.wt)}" r="6" fill="var(--cr)" stroke="var(--bg)" stroke-width="2"/><text x="${X(n0)+8}" y="${mt+14}" style="fill:var(--ink)">tus datos: n = ${n0}</text>`;
+  if(Number.isFinite(wB)&&wB<ymax)o+=`<circle cx="${X(n0)}" cy="${Y(wB)}" r="5" fill="none" stroke="var(--cr)" stroke-width="2"/>`}
+ s.innerHTML=o;
+ const pick=[...new Set([n0,Math.round(n0*1.5),n0*2,n0*3,n0*5].filter(v=>v>=6))];
+ const tr=pick.map(v=>{nn=v;const tq=qt(nc,v-2);const wt=Wof(solveX(h=>z>1e-6?qnct(nc,v-2,z/Math.sqrt(h))*Math.sqrt(h):tq*Math.sqrt(h)));return[v,wt,cur?(wt/cur.wt-1)*100:NaN]});
+ $('needT').innerHTML='<thead><tr><th>n</th><th>W máx tol. (kg)</th><th>Ganancia</th></tr></thead><tbody>'+tr.map(r=>`<tr><td>${r[0]}${r[0]===n0?' (actual)':''}</td><td>${kgF(r[1])}</td><td>${r[0]===n0?'–':'+'+fmt(r[2],0)+' %'}</td></tr>`).join('')+`<tr><td>n → ∞</td><td>${kgF(wInfT)}</td><td>+${fmt((wInfT/cur.wt-1)*100,0)} %</td></tr></tbody>`;
+ $('needNote').innerHTML=`Teoría normal (lognormal), PPV límite ${fmt(pl,pl<10?1:0)} mm/s, D = ${sig(D,3)} m, β = ${fmt(bt,3)}, confianza ${fmt(nc*100,0)} %, cobertura ${fmt(R.cob*100,1)} %. Círculo hueco: bootstrap-t con tus datos (${kgF(wB)} kg). Es una estimación: el beneficio real depende de que los nuevos registros cubran bien el rango de distancias.`}
+function narrowR(W){return W<520?44:86}
+let ndT=null;const needLater=()=>{clearTimeout(ndT);ndT=setTimeout(need,150)};
+
+// ---------- guardar, exportar, informe, estudio ----------
+let simLast=null;
+const numES=v=>typeof v==='number'?(Number.isFinite(v)?String(+v.toPrecision(6)).replace('.',','):''):v;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const csv=(head,rows)=>'﻿'+[head,...rows].map(r=>r.map(c=>typeof c==='number'?numES(c):(/[;"\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':String(c))).join(';')).join('\r\n');
+const dlP=(window.claude&&typeof window.claude.use==='function')?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+async function saveFile(name,data,el){const msg=t=>{(el||$('tbMsg')).textContent=t};const dl=await dlP;
+ if(dl){try{await dl.save({filename:name,data});msg('Guardado: '+name)}catch(e){const c=e&&e.code;msg(c==='declined'?'Guardado cancelado.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo de nuevo.':'No se pudo guardar aquí. Abre el fichero HTML en tu ordenador para guardarlo.')}return}
+ try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);msg('Descargado: '+name)}catch(_){msg('No se pudo descargar en esta vista.')}}
+function dataRows(){const f=R.f,a=R.all;return R.st.map(q=>[q.i+1,...(R.nat?[a.D[q.i],a.W[q.i]]:[]),10**q.y,10**q.x,q.x,q.y,f.a+f.b*q.x,q.r,q.h,q.t,q.inc?q.cook:'',!q.inc?'excluido':[q.out?'atípico':'',q.infl?'influyente':''].filter(Boolean).join(', ')])}
+function dataHead(){return['Registro',...(R.nat?['D (m)','W (kg)']:[]),'PPV (mm/s)','SD','log10 SD','log10 PPV','log10 PPV ajustado','residuo','apalancamiento h','t estudentizado','Cook','estado']}
+function wdRows(){const g=wdG;if(!g)return null;const N=40,rows=[];for(let i=0;i<=N;i++){const D=g.lg?10**(L10(g.Ds[0])+(L10(g.d1)-L10(g.Ds[0]))*i/N):g.d0+(g.d1-g.d0)*i/N;rows.push([D,...g.cur.flatMap(c=>[kg2(g.Wf(D,c.st)),kg2(g.Wf(D,c.sp))])])}
+ return{head:['D (m)',...g.cur.flatMap(c=>[`W máx tolerancia ${c.v} mm/s (kg)`,`W máx predicción ${c.v} mm/s (kg)`])],rows}}
+function tableData(k){if(!R)return null;
+ if(k==='tab')return R.tab;
+ if(k==='cmp')return R.nat?{head:['Escala','beta','K','alfa','s (log10)','R2','AIC'],rows:R.cmp.map(c=>[c.lab,c.beta,c.K,c.alpha,c.s,c.r2,c.aic])}:null;
+ if(k==='sim')return simLast?{head:['Límite','Medida','Objetivo','Alcanzado','Error típico','Factor medio'],rows:simLast.rows}:null;
+ if(k==='datos')return{head:dataHead(),rows:dataRows()};
+ if(k==='wd')return wdRows();
+ if(k==='need')return needData;}
+const FN={need:'registros_necesarios',tab:'tabla_cargas',cmp:'comparacion_beta',sim:'verificacion_simulacion',datos:'datos_residuos',wd:'carga_distancia'};
+function svgString(id){const root=document.documentElement,prev=root.getAttribute('data-theme');root.setAttribute('data-theme','light');
+ const s=$(id),W=Math.round(s.clientWidth),H=Math.round(s.clientHeight),c=s.cloneNode(true),so=s.querySelectorAll('*'),sc=c.querySelectorAll('*');
+ const PR=['fill','stroke','stroke-width','stroke-dasharray','stroke-opacity','fill-opacity','opacity','font-family','font-size','font-weight','paint-order','visibility','text-anchor'];
+ so.forEach((el,i)=>{const cs=getComputedStyle(el),t=sc[i];PR.forEach(p=>{const v=cs.getPropertyValue(p);if(v)t.style.setProperty(p,v);if((t.getAttribute(p)||'').includes('var('))t.removeAttribute(p)})});
+ if(prev===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prev);
+ c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H);c.setAttribute('viewBox',`0 0 ${W} ${H}`);c.removeAttribute('style');
+ const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('width',W);bg.setAttribute('height',H);bg.setAttribute('fill','#ffffff');c.insertBefore(bg,c.firstChild);
+ return new XMLSerializer().serializeToString(c)}
+async function svgPng(id){const str=svgString(id),s=$(id),W=s.clientWidth,H=s.clientHeight,k=2,img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);await img.decode();
+ const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/png'))}
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-csv],button[data-png],button[data-svg]');if(!b||!R)return;
+ const el=b.closest('section')?.querySelector('.note')||$('tbMsg');
+ try{if(b.dataset.csv){const t=tableData(b.dataset.csv);if(!t){$('tbMsg').textContent=b.dataset.csv==='sim'?'Primero pulsa «Simular».':'No hay datos para esta tabla.';return}await saveFile(FN[b.dataset.csv]+'.csv',csv(t.head,t.rows))}
+  else if(b.dataset.svg)await saveFile(b.dataset.n+'.svg',svgString(b.dataset.svg));
+  else await saveFile(b.dataset.n+'.png',await svgPng(b.dataset.png));}catch(err){$('tbMsg').textContent='No se pudo exportar: '+(err&&err.message||err)}});
+function htmlTable(head,rows,dec){return'<table><thead><tr>'+head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${typeof c==='number'?esc(sig(c,dec||4)):esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table>'}
+function buildReport(){
+ const f=R.f,now=new Date(),bm=$('beta').selectedOptions[0].text,curv=$('curve').selectedOptions[0].text;
+ const par=[['Datos',$('fmt').selectedOptions[0].text],['Registros n',String(R.n)],['Exponente de escala',bm],['β',fmt(R.beta,3)],['Nivel de confianza',fmt(R.nc*100,0)+' %'],['Cobertura (tolerancia)',fmt(R.cob*100,1)+' %'],['Réplicas bootstrap',String(R.B)+' (semilla '+$('seed').value+')'],
+  ['K',sig(10**f.a,4)],['α',fmt(-f.b,3)],['s (log₁₀)',fmt(f.s,3)],['R²',fmt(f.r2,3)]];
+ const svg=id=>`<figure>${svgString(id)}</figure>`;
+ let h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe ley de vibraciones</title><style>
+@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:10.5pt/1.45 Georgia,"Times New Roman",serif;color:#10131a;max-width:190mm;margin:0 auto;padding:10px}
+h1{font-size:20pt;margin:0 0 4px;line-height:1.1}h2{font-size:13pt;margin:16px 0 6px;border-bottom:1px solid #d9dce2;padding-bottom:3px;break-after:avoid}
+.law{font-size:14pt;color:#0b4f8a;font-weight:bold;margin:4px 0}.mu{color:#5b6270;font-size:9pt}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:4px 0 8px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #d9dce2;padding:3px 5px;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#5b6270}
+figure{margin:6px 0;break-inside:avoid}figure svg{width:100%;height:auto;max-height:100mm;display:block}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pb{break-before:page}.np{background:#fff4d6;border:1px solid #e2b84a;padding:8px;margin-bottom:10px;font-size:10pt}tr,figure{break-inside:avoid}
+@media print{.np{display:none}}</style></head><body>
+<div class="np">Para obtener el PDF: Imprimir (Ctrl+P / Cmd+P) y elegir «Guardar como PDF», tamaño A4.</div>
+<h1>Ley de propagación de vibraciones</h1><div class="mu">Informe generado el ${esc(now.toLocaleString('es-ES'))}</div>
+<div class="law">${$('law').innerHTML}</div><p>${esc($('finding').textContent)}</p>
+<div class="g2"><div><h2>Parámetros</h2>${htmlTable(['Concepto','Valor'],par)}</div><div><h2>Carga máxima por ventana de tiempo</h2>${htmlTable(['Concepto','Valor'],[['Curva de diseño',curv],['PPV límite',$('plim').value+' mm/s'],['Ventana de tiempo',($('win').value||'–')+' ms'],['SD crítica',$('sdStar').textContent.replace('SD crítica = ','')],['Distancia D = '+$('dIn').value+' m','W máx = '+$('wOut').textContent],['Carga W = '+$('wIn').value+' kg','D mín = '+$('dOut').textContent]])}</div></div>
+<h2>PPV frente a distancia escalada</h2>${svg('sv')}<p class="mu">${esc(SER.filter(x=>vis[x.k]).map(x=>x.n).join(' · '))}. Zona sombreada: rango de los datos.</p>
+<h2 class="pb">Tabla de cargas máximas</h2>${R.tab?htmlTable(R.tab.head,R.tab.rows.map(r=>[String(r[0]),...r.slice(1).map(kgF)])):''}<p class="mu">${esc($('tabNote').textContent)}</p>
+<h2>Carga máxima frente a distancia</h2>${svg('wd')}<p class="mu">Continua: tolerancia; discontinua: predicción. ${esc($('wdNote').textContent)}</p>`;
+ if(R.nat)h+=`<h2>Comparación de exponentes de escala</h2>${htmlTable(['Escala','β','K','α','s','R²','AIC'],R.cmp.map(c=>[c.lab,fmt(c.beta,3),sig(c.K,4),fmt(c.alpha,3),fmt(c.s,3),fmt(c.r2,3),fmt(c.aic,1)]))}<p class="mu">${esc($('cmpNote').textContent)}</p>`;
+ h+=`<h2>¿Cuántos registros más necesito?</h2>${svg('nd')}<div>${$('needT').outerHTML}</div><p class="mu">${esc($('needNote').textContent)}</p>`;
+ h+=`<h2 class="pb">Diagnóstico del ajuste</h2><div class="g3">${svg('d1')}${svg('d2')}${svg('d3')}</div><p class="mu">Residuos frente a log₁₀ SD · gráfico Q-Q normal · ${esc($('d3t').textContent)}.</p><h2>Registros atípicos, influyentes y excluidos</h2>${$('outT').outerHTML.replace(/<button[^>]*>[^<]*<\/button>/g,'')}<p class="mu">Atípico: |t| > 3; influyente: Cook > 4/n. Registros excluidos del ajuste: ${EXCL.size?esc([...EXCL].sort((a,b)=>a-b).map(i=>i+1).join(', ')):'ninguno'}.</p>`;
+ if(simLast)h+=`<h2>Verificación por simulación</h2>${htmlTable(['Límite','Medida','Objetivo','Alcanzado','Factor medio'],simLast.rows.map(r=>[r[0],r[1],fmt(r[2]*100,0)+' %',fmt(r[3]*100,1)+' % ± '+fmt(196*r[4],1),'×'+fmt(r[5],2)]))}<p class="mu">Modelo ajustado tomado como real; k = ${simLast.k} muestras de n = ${simLast.n}${simLast.fixed?' (SD de los datos)':' (SD remuestreadas)'}, B = ${simLast.B}. Predicción: cobertura media; tolerancia: confianza de cubrir el ${fmt(simLast.cob*100,1)} %.</p>`;
+ h+=`<div class="g2" style="font-size:9.5pt">${document.querySelector('.method').innerHTML}</div>`;
+ h+=`<h2 class="pb">Datos y residuos</h2>`+(R.n<=300?htmlTable(dataHead(),dataRows(),4):`<p>${R.n} registros: consulta el fichero «Datos y residuos CSV».</p>`);
+ h+=`<script>addEventListener('load',()=>setTimeout(()=>{try{print()}catch(e){}},400))<\/script></body></html>`;
+ return h}
+$('rep').addEventListener('click',async()=>{if(!R)return;const h=buildReport(),dl=await dlP;
+ if(dl){await saveFile('informe_ley_vibraciones.html',h);if(/Guardado/.test($('tbMsg').textContent))$('tbMsg').textContent+=' · Ábrelo: se abrirá la impresión; elige «Guardar como PDF».';return}
+ const w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');if(!w)saveFile('informe_ley_vibraciones.html',h);else $('tbMsg').textContent='Informe abierto en otra pestaña: elige «Guardar como PDF» al imprimir.'});
+// estudio
+const FIELDS=['fmt','beta','betaV','nc','cob','B','seed','curve','plim','win','dIn','wIn','thr','wdm','d0','d1i','sk','sn','sB'],SKEY='leyVibraciones.estudio.v1';
+function getState(){const f={};FIELDS.forEach(id=>f[id]=$(id).value);return{app:'ley-vibraciones',version:1,guardado:new Date().toLocaleString('es-ES'),data:$('data').value,f,wdlog:$('wdlog').checked,wdUser,vis:{...vis},excl:[...EXCL],TRUE}}
+function setState(o){if(!o||o.app!=='ley-vibraciones'||typeof o.data!=='string')throw new Error('no es un estudio de esta herramienta');
+ $('data').value=o.data;TRUE=o.TRUE&&typeof o.TRUE.a==='number'?o.TRUE:null;EXCL.clear();(o.excl||[]).forEach(i=>Number.isInteger(i)&&EXCL.add(i));for(const id of FIELDS)if(o.f&&o.f[id]!=null&&$(id))$(id).value=String(o.f[id]);$('wdlog').checked=!!o.wdlog;wdUser=!!o.wdUser;
+ if(o.vis)for(const k in vis)if(k in o.vis)vis[k]=!!o.vis[k];document.querySelectorAll('#legend input').forEach(c=>c.checked=vis[c.dataset.k]);run()}
+addEventListener('pagehide',()=>{try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}});
+let svT=null;function saveLater(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}},600)}
+$('stSave').addEventListener('click',()=>{const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;saveFile(`estudio_ley_vibraciones_${ds}.json`,JSON.stringify(getState(),null,1))});
+$('stIn').addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{setState(JSON.parse(t));$('tbMsg').textContent='Estudio abierto: '+fl.name}).catch(err=>{$('tbMsg').textContent='No se pudo abrir: '+err.message}).finally(()=>{e.target.value=''})});
+$('stReset').addEventListener('click',()=>{try{localStorage.removeItem(SKEY)}catch(_){}wdUser=false;$('stReset').hidden=true;$('exNat').click();$('tbMsg').textContent='Ejemplo cargado.'});
+
+let tm=null;
+function run(){$('ncV').textContent=fmt(+$('nc').value*100,0)+' %';$('cobV').textContent=fmt(+$('cob').value*100,1)+' %';$('freeBox').hidden=$('beta').value!=='free';
+ R=compute();simReset();if(!R){draw();drawWD();need();$('kpis').innerHTML='';$('law').innerHTML='PPV = K · (D / W<sup>β</sup>)<sup>−α</sup>';$('finding').textContent='Sin datos suficientes.';$('warns').hidden=true;['tab','cmp','outT','needT'].forEach(i=>$(i).innerHTML='');['d1','d2','d3'].forEach(i=>$(i).innerHTML='');saveLater();return}
+ stats();
+ if(!wdUser&&R.nat){const dm=Math.min(...R.D),dx=Math.max(...R.D),nice=v=>{const e=10**Math.floor(L10(v));return Math.round(v/e)*e};$('d0').value=nice(dm);$('d1i').value=nice(dx)}
+ header();calc();diag();table();outCsv();saveLater()}
+const later=()=>{clearTimeout(tm);tm=setTimeout(run,120)};
+['fmt','beta','betaV','nc','cob','B','seed'].forEach(id=>{$(id).addEventListener('input',later);$(id).addEventListener('change',later)});
+['plim','dIn','wIn','curve'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+$('apply').addEventListener('click',run);
+$('data').addEventListener('input',()=>{EXCL.clear();TRUE=null});
+$('data').addEventListener('change',later);
+$('exNat').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_NAT;$('fmt').value='nat';$('beta').value='0.5';run()});
+$('exLog').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_LOG;$('fmt').value='log';$('beta').value='0.5';$('plim').value=10;$('dIn').value=50;$('wIn').value=20;run()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{EXCL.clear();TRUE=null;$('data').value=t;run()})});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('copyMsg').textContent='Copiado.'}catch(_){$('out').select();$('copyMsg').textContent='No se pudo copiar automáticamente: el texto está seleccionado, usa Ctrl+C.'}});
+$('dl').addEventListener('click',()=>saveFile('curvas_ley_vibraciones.csv','\ufeff'+$('out').value,$('copyMsg')));
+const ro=new ResizeObserver(()=>{if(R){draw();diag()}});ro.observe($('chart'));ro.observe($('d1'));
+const ro2=new ResizeObserver(()=>{if(R)drawWD()});ro2.observe($('wdf'));
+const ro3=new ResizeObserver(()=>{if(R)need()});ro3.observe($('ndf'));
+// gancho de solo lectura para pruebas automáticas
+window.__ley={get R(){return R},get simLast(){return simLast},get needData(){return needData},get EXCL(){return[...EXCL]},get TRUE(){return TRUE},solve:(w,t)=>solve(w,t),run,getState,setState,kgF};
+{let st=null;try{st=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(_){}
+ if(st){try{setState(st);$('tbMsg').textContent='Recuperado tu último estudio'+(st.guardado?' ('+st.guardado+')':'')+'.';$('stReset').hidden=false}catch(_){$('data').value=SAMPLE_NAT;run()}}else{$('data').value=SAMPLE_NAT;run()}}
+}
+</script>
+</body>
+</html>
