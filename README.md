@@ -1,13 +1,26 @@
-# Ley de propagación de vibraciones en el terreno: límites de predicción y de tolerancia con bootstrap
+<p align="center">
+  <img src="docs/img/logo.svg" width="112" alt="Icono de la app: onda amortiguada">
+</p>
 
-Aplicación web autónoma, en un único fichero HTML, para determinar la ley de propagación de vibraciones producidas por voladuras:
+<h1 align="center">Ley de propagación de vibraciones en el terreno</h1>
+
+<p align="center"><b>Herramienta docente y de investigación</b> · límites de predicción y de tolerancia · teoría normal · bootstrap-t · carga máxima por ventana de tiempo</p>
+
+<p align="center">Fernando García Bastante · <a href="https://orcid.org/0000-0003-1974-1549">ORCID 0000-0003-1974-1549</a><br>
+CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía</p>
+
+<!-- PENDIENTE: cuando Zenodo asigne el DOI común a todas las versiones, sustituya YYYYYYYY y descomente:
+<p align="center"><a href="https://doi.org/10.5281/zenodo.YYYYYYYY"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.YYYYYYYY.svg" alt="DOI 10.5281/zenodo.YYYYYYYY"></a></p>
+-->
+
+Aplicación web autónoma, en un único fichero HTML, para la **docencia** y la **investigación** en la determinación de la ley de propagación de vibraciones producidas por voladuras:
 
 $$PPV = K \cdot \left(\frac{D}{W^{\beta}}\right)^{-\alpha}$$
 
 La ley se ajusta a partir de registros de campo. La app calcula los **límites superiores de predicción y de tolerancia** por teoría normal (modelo lognormal) y por bootstrap. Con ellos obtiene la **carga máxima por ventana de tiempo** a cada distancia, o la **distancia mínima** para una carga dada.
 
 > [!IMPORTANT]
-> **Código para uso docente.** Esta aplicación se ha desarrollado con fines de enseñanza: sirve para ilustrar cómo se ajusta la ley de propagación de vibraciones y qué significan los límites de predicción y de tolerancia, calculados por teoría normal y por bootstrap.
+> **Uso docente y de investigación.** Esta aplicación se ha desarrollado para la enseñanza y para el estudio metodológico de la ley de propagación de vibraciones y de sus límites de predicción y de tolerancia (véase [Carácter docente e investigador](#carácter-docente-e-investigador)).
 >
 > - Sus resultados no sustituyen al estudio técnico de un profesional competente ni al cumplimiento de la normativa aplicable (por ejemplo, la norma UNE 22381 en España).
 > - Se distribuye «tal cual», sin garantía de ningún tipo, bajo la [licencia MIT](LICENSE).
@@ -17,17 +30,41 @@ La ley se ajusta a partir de registros de campo. La app calcula los **límites s
 
 ## Índice
 
-1. [Cómo empezar](#cómo-empezar)
-2. [Primer recorrido guiado](#primer-recorrido-guiado)
-3. [Datos de entrada](#datos-de-entrada)
-4. [Funciones de la aplicación](#funciones-de-la-aplicación)
-5. [Fundamento estadístico](#fundamento-estadístico)
-6. [Validación](#validación)
-7. [Limitaciones y supuestos](#limitaciones-y-supuestos)
-8. [Cambios respecto a la versión anterior](#cambios-respecto-a-la-versión-anterior)
-9. [Estructura del repositorio](#estructura-del-repositorio)
-10. [Detalles técnicos](#detalles-técnicos)
-11. [Autoría y licencia](#autoría-y-licencia)
+1. [Carácter docente e investigador](#carácter-docente-e-investigador)
+2. [Cómo empezar](#cómo-empezar)
+3. [Primer recorrido guiado](#primer-recorrido-guiado)
+4. [Datos de entrada](#datos-de-entrada)
+5. [Funciones de la aplicación](#funciones-de-la-aplicación)
+6. [Fundamento estadístico](#fundamento-estadístico)
+7. [Validación](#validación)
+8. [Reproducibilidad](#reproducibilidad)
+9. [Limitaciones y supuestos](#limitaciones-y-supuestos)
+10. [Cambios respecto a la versión anterior](#cambios-respecto-a-la-versión-anterior)
+11. [Estructura del repositorio](#estructura-del-repositorio)
+12. [Detalles técnicos](#detalles-técnicos)
+13. [Repositorio relacionado](#repositorio-relacionado)
+14. [Cómo citar](#cómo-citar)
+15. [Autoría y licencia](#autoría-y-licencia)
+
+## Carácter docente e investigador
+
+**Docencia.** La app es material de apoyo en asignaturas de voladuras, vibraciones y estadística aplicada. Permite ver cómo influye cada decisión (exponente β, nivel de confianza, cobertura, número de registros, método de cálculo) en la ley ajustada, en los límites y, en último término, en la carga admisible. El [primer recorrido guiado](#primer-recorrido-guiado) está pensado como guion para una sesión de clase.
+
+**Investigación.** La app y el material de [`validacion/`](validacion/) permiten:
+
+- comparar sobre los mismos registros los límites de **predicción** y de **tolerancia**, y los métodos de cálculo (teoría normal, bootstrap por pares y bootstrap-t), y cuantificar su efecto sobre la carga máxima por ventana de tiempo;
+- evaluar la **confianza real** de cada método con los propios datos mediante la verificación por simulación, que toma el modelo ajustado como población;
+- estudiar la sensibilidad de los resultados al tamaño de la muestra, al exponente de escala (β = 1/2, 1/3, libre o ajustado, con comparación por AIC), a los errores de cola pesada y a los registros atípicos o influyentes, con el generador de datos de ley conocida;
+- planificar campañas de medida: cuánto aumenta la carga admisible al ampliar el número de registros;
+- reproducir la **simulación Monte Carlo** que justifica el uso del bootstrap-t frente al método *convol* de la versión anterior (véase [Validación](#validación)), y repetirla con otros tamaños de muestra;
+- reanalizar estudios con un procesado documentado y repetible: semilla fija, estudios guardados en `.json` e informe con todos los parámetros (véase [Reproducibilidad](#reproducibilidad));
+- citar la versión exacta empleada (véase [Cómo citar](#cómo-citar)).
+
+**En ambos usos:**
+
+- Los resultados **no sustituyen** un estudio de vibraciones conforme a norma ni el criterio de un técnico competente.
+- El PPV límite y la ventana de tiempo son datos del usuario: hay que tomarlos de la norma y del criterio aplicables.
+- Los datos de ejemplo son simulados y no representan ninguna campaña real.
 
 ## Cómo empezar
 
@@ -322,7 +359,15 @@ En [`validacion/pruebas/`](validacion/pruebas/) hay **74 comprobaciones automát
 
 Una **prueba aleatoria** ([`fuzz.py`](validacion/pruebas/fuzz.py)) analiza además 60 conjuntos de datos con parámetros al azar en busca de incoherencias. El informe completo está en [`informe_pruebas.md`](validacion/pruebas/informe_pruebas.md).
 
-### Cómo reproducirlo
+## Reproducibilidad
+
+- **Misma semilla, mismo resultado.** El bootstrap, el generador de datos y la verificación por simulación usan un generador pseudoaleatorio con semilla (mulberry32). Con los mismos datos, opciones y semilla, la app da exactamente los mismos límites.
+- **Estudios guardables.** *Guardar estudio* crea un fichero `.json` con los datos, las opciones (β, confianza, cobertura, B, semilla) y los registros excluidos. Adjuntarlo a un trabajo permite que otra persona repita el análisis.
+- **Informe completo.** El informe para PDF recoge los parámetros, los resultados, los gráficos, el diagnóstico y los datos empleados.
+- **Simulación de la confianza real.** [`simulacion_cobertura.py`](validacion/simulacion/simulacion_cobertura.py) fija la semilla a partir de n, de modo que la tabla y el gráfico de [Validación](#validación) se regeneran exactamente con los comandos siguientes.
+- **Versión del software.** Para citar un resultado conviene indicar la versión de la app (véase [Cómo citar](#cómo-citar)).
+
+### Cómo reproducir la validación
 
 Requisitos: Python 3.9 o superior.
 
@@ -377,11 +422,12 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
 ```
 ├── index.html                  ← la aplicación (un solo fichero, ~100 KB)
 ├── README.md
+├── CITATION.cff                ← datos para citar el repositorio
 ├── LICENSE                     ← MIT
 ├── ejemplos/
 │   ├── datos_D_W_PPV.txt       ← 36 registros simulados (D, W, PPV)
 │   └── data_simul.txt          ← 500 registros en log₁₀ (ejemplo de la versión anterior)
-├── docs/img/                   ← capturas de este README
+├── docs/img/                   ← logo y capturas de este README
 └── validacion/
     ├── pruebas/                ← 74 pruebas automáticas (Playwright + numpy/scipy) e informe
     └── simulacion/             ← simulación de la confianza real, resultados y gráfico
@@ -401,8 +447,38 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
 - **Para pruebas:** la página expone un gancho de solo lectura, `window.__ley`, con el estado interno del cálculo.
 - **Navegadores:** probada en Chrome. Usa funciones CSS recientes (`color-mix`), disponibles en las versiones actuales de Chrome, Edge, Firefox y Safari.
 
+## Repositorio relacionado
+
+[**Blasting_Vibration_Frequency**](https://github.com/FGBASTANTE/Blasting_Vibration_Frequency) ([DOI 10.5281/zenodo.25018208](https://doi.org/10.5281/zenodo.25018208)) es una app del mismo autor que analiza cada registro de vibración: PPV, frecuencia principal (semiperiodo) y dominante (FFT), PPV por bandas y criterio de daños UNE 22381 o DIN 4150-3.
+
+Las dos apps cubren pasos sucesivos del estudio de vibraciones:
+
+| Frecuencia de vibración | Esta app |
+|---|---|
+| Analiza cada registro: PPV, frecuencia y criterio de daño. | Relaciona la PPV de muchos registros con la distancia D y la carga por ventana de tiempo W. |
+
+La PPV de cada registro obtenida con aquella app, junto con su distancia y su carga, forma una fila `D, W, PPV` de la tabla que lee esta (véase [Datos de entrada](#datos-de-entrada)). Con la ley ajustada aquí se predice la PPV en un punto, y con la otra se analizan la frecuencia asociada y el criterio de daño.
+
+## Cómo citar
+
+Si utiliza este software en un trabajo docente o de investigación, cítelo con los datos de [`CITATION.cff`](CITATION.cff). GitHub los ofrece en formato APA y BibTeX con el botón «Cite this repository» de la columna derecha.
+
+> García Bastante, F. (2026). *Ley de propagación de vibraciones con bootstrap: herramienta docente y de investigación (Vibration_Attenuation_Law_Bootstrap)* (versión 2.0.0) [Software]. https://github.com/FGBASTANTE/Vibration_Attenuation_Law_Bootstrap
+
+<!-- PENDIENTE: cuando Zenodo asigne los DOI, añada «Zenodo. https://doi.org/10.5281/zenodo.XXXXXXXX» a la cita anterior, el DOI común (YYYYYYYY) en una frase aparte, y las líneas publisher, doi y url al BibTeX. -->
+
+```bibtex
+@software{garcia_bastante_2026_ppv_bootstrap,
+  author  = {García Bastante, Fernando},
+  title   = {Ley de propagación de vibraciones con bootstrap: herramienta docente y de investigación (Vibration\_Attenuation\_Law\_Bootstrap)},
+  version = {2.0.0},
+  year    = {2026},
+  url     = {https://github.com/FGBASTANTE/Vibration_Attenuation_Law_Bootstrap}
+}
+```
+
 ## Autoría y licencia
 
-Fernando García Bastante, Universidad de Vigo.
+Fernando García Bastante ([ORCID 0000-0003-1974-1549](https://orcid.org/0000-0003-1974-1549)). CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía.
 
-Código para **uso docente**, distribuido bajo la [licencia MIT](LICENSE): se puede usar, copiar, modificar y redistribuir libremente, manteniendo el aviso de copyright, y se ofrece sin garantía de ningún tipo.
+Código para **uso docente y de investigación**, distribuido bajo la [licencia MIT](LICENSE): se puede usar, copiar, modificar y redistribuir libremente, manteniendo el aviso de copyright, y se ofrece sin garantía de ningún tipo.
