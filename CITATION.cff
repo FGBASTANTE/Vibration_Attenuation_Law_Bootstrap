@@ -1,0 +1,61 @@
+cff-version: 1.2.0
+message: "Si utiliza este software, cítelo con los metadatos de este fichero."
+type: software
+title: "Ley de propagación de vibraciones con bootstrap: herramienta docente y de investigación (Vibration_Attenuation_Law_Bootstrap)"
+abstract: >-
+  Aplicación web autónoma (un único fichero HTML, sin dependencias), para la
+  docencia y la investigación, que ajusta la ley de propagación de vibraciones
+  producidas por voladuras, PPV = K·(D/W^β)^(−α), a partir de registros de
+  campo. Calcula los límites superiores de predicción y de tolerancia por
+  teoría normal (modelo lognormal, t de Student no central) y por bootstrap
+  (bootstrap por pares y bootstrap-t), y con ellos la carga máxima por ventana
+  de tiempo a cada distancia o la distancia mínima para una carga dada. Incluye
+  ajuste del exponente de escala β, diagnóstico de atípicos e influencia,
+  verificación por simulación de la confianza alcanzada, estimación de los
+  registros necesarios, resultados reproducibles mediante semilla, una
+  simulación Monte Carlo de la confianza real de los límites de tolerancia y
+  una batería de pruebas automáticas frente a numpy y scipy.
+authors:
+  - given-names: Fernando
+    family-names: García Bastante
+    orcid: "https://orcid.org/0000-0003-1974-1549"
+    affiliation: "CINTECX, Universidade de Vigo, GESSMin, Escola de Enxeñaría de Minas e Enerxía, 36310 Vigo, Spain"
+repository-code: "https://github.com/FGBASTANTE/Vibration_Attenuation_Law_Bootstrap"
+license: MIT
+version: 2.0.0
+date-released: "2026-12-09"
+# PENDIENTE: cuando Zenodo asigne los DOI a esta versión, descomente y complete
+# las líneas siguientes (y actualice version y date-released si cambian).
+# doi: 10.5281/zenodo.XXXXXXXX
+# identifiers:
+#   - type: doi
+#     value: 10.5281/zenodo.XXXXXXXX
+#     description: "DOI de la versión 2.0.0."
+#   - type: doi
+#     value: 10.5281/zenodo.YYYYYYYY
+#     description: "DOI común a todas las versiones; resuelve siempre a la última."
+keywords:
+  - voladuras
+  - vibraciones
+  - ley de propagación
+  - distancia escalada
+  - velocidad pico de partícula
+  - límite de tolerancia
+  - límite de predicción
+  - bootstrap
+  - bootstrap-t
+  - t de Student no central
+  - simulación Monte Carlo
+  - docencia
+  - blasting vibration
+  - attenuation law
+references:
+  - type: software
+    title: "Frecuencia de vibración en voladuras: herramienta docente y de investigación (Blasting_Vibration_Frequency)"
+    authors:
+      - given-names: Fernando
+        family-names: García Bastante
+        orcid: "https://orcid.org/0000-0003-1974-1549"
+    repository-code: "https://github.com/FGBASTANTE/Blasting_Vibration_Frequency"
+    doi: 10.5281/zenodo.25018208
+    license: MIT
