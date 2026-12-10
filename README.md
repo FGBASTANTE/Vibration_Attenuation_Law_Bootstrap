@@ -88,7 +88,7 @@ En el repositorio, *Settings → Pages → Deploy from a branch*, rama `main` y 
 
 Pensado para una primera sesión de clase, de unos 15 minutos.
 
-1. **Abre la app.** Se carga un ejemplo de 36 registros simulados con una ley conocida (K = 1400, α = 1,55, β = 0,45, σ = 0,20 en log₁₀). El ajuste con β = 1/2 da algo parecido a `PPV = 1322 · (D/W^0,5)^−1,655`.
+1. **Abre la app.** Se carga el ejemplo del Tema 10 de los apuntes: 20 registros simulados construidos para que el ajuste con β = 1/2 reproduzca la ley del ejemplo, `PPV = 323 · (D/W^0,5)^−1,45`, con s = 0,292 en log₁₀.
 2. **Mira el gráfico principal.** La recta azul es la **ley media**. Por encima están los límites de **predicción** y de **tolerancia**, normal y bootstrap. Las rectas finas son las réplicas bootstrap. Pasa el cursor para leer valores.
 3. **Mueve los controles de confianza y cobertura.** Observa qué límites se mueven:
    - La cobertura solo afecta a la tolerancia.
@@ -134,6 +134,7 @@ En el desplegable *¿Qué contiene el fichero?* se indica qué columnas trae la 
 
 **Ejemplos incluidos:**
 
+- Botón *Ejemplo del Tema 10* (el que se carga al abrir la app): los 20 registros de [`ejemplos/ejemplo_tema10.txt`](ejemplos/ejemplo_tema10.txt), que reproducen la ley del ejemplo de los apuntes (K = 323, α = 1,45, s = 0,292).
 - Botón *Ejemplo D, W, PPV*: los 36 registros simulados de [`ejemplos/datos_D_W_PPV.txt`](ejemplos/datos_D_W_PPV.txt).
 - Botón *Ejemplo del repositorio*: los 500 registros en log₁₀ de [`ejemplos/data_simul.txt`](ejemplos/data_simul.txt), el ejemplo de la versión anterior.
 
@@ -425,6 +426,7 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
 ├── CITATION.cff                ← datos para citar el repositorio
 ├── LICENSE                     ← MIT
 ├── ejemplos/
+│   ├── ejemplo_tema10.txt      ← 20 registros (D, W, PPV) del ejemplo de los apuntes; se carga por defecto
 │   ├── datos_D_W_PPV.txt       ← 36 registros simulados (D, W, PPV)
 │   └── data_simul.txt          ← 500 registros en log₁₀ (ejemplo de la versión anterior)
 ├── docs/img/                   ← logo y capturas de este README

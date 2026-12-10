@@ -154,6 +154,7 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
      <input id="file" type="file" accept=".txt,.csv,.tsv,.dat" aria-label="Cargar fichero de datos" style="font-size:14px;max-width:100%">
     </div>
     <div class="row" style="margin-top:8px">
+     <button id="exT10">Ejemplo del Tema 10</button>
      <button id="exNat">Ejemplo D, W, PPV</button>
      <button id="exLog">Ejemplo del repositorio</button>
      <button id="clr">Vaciar datos</button>
@@ -358,12 +359,33 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
    <h2>Bootstrap</h2>
    <p><b>Predicción:</b> remuestreo por pares; el error de un nuevo registro se aproxima por (ŷ − ŷ<sub>b</sub>) + r<sub>j</sub>, con residuos corregidos por apalancamiento r<sub>j</sub> / √(1 − h<sub>j</sub>) y centrados; se toma su percentil nc.</p>
    <p><b>Tolerancia (bootstrap-t):</b> k<sub>b</sub> = (ŷ + z<sub>cob</sub> · s − ŷ<sub>b</sub>) / s<sub>b</sub>; el límite es ŷ + k<sub>nc</sub> · s, con k<sub>nc</sub> el percentil nc de k<sub>b</sub>. En simulaciones con n = 10 a 200 (cobertura 90 %, confianza 95 %) alcanza una confianza real del 95–97 %; algo conservador con n &lt; 20.</p>
-   <p class="note">Ejemplo D, W, PPV: 36 registros simulados con K = 1400, α = 1,55, β = 0,45 y s = 0,20. Ejemplo del repositorio: data_simul.txt (500 registros en log₁₀). Basado en Vibration_Attenuation_Law_Bootstrap, F. García Bastante, Universidad de Vigo.</p>
+   <p class="note">Ejemplo del Tema 10 (por defecto): 20 registros simulados que reproducen la ley del ejemplo de los apuntes, PPV = 323 · (D/√W)<sup>−1,45</sup> con s = 0,292. Ejemplo D, W, PPV: 36 registros simulados con K = 1400, α = 1,55, β = 0,45 y s = 0,20. Ejemplo del repositorio: data_simul.txt (500 registros en log₁₀). Basado en Vibration_Attenuation_Law_Bootstrap, F. García Bastante, Universidad de Vigo.</p>
   </div>
  </div>
 </section>
 
 <script>
+const SAMPLE_T10=`D	W	PPV
+264	46.7	1.89
+99	30.9	5.37
+33	29.2	50.8
+106	44.8	1.59
+45	63.6	13.6
+277	100.9	2.84
+124	127.3	17.2
+492	118.6	1.19
+402	57.5	0.736
+138	30.8	2.03
+116	74.0	9.77
+484	71.3	2.38
+311	90.4	1.02
+610	62.3	0.189
+215	98.7	4.4
+38	26.1	18.3
+53	42.6	10.8
+106	117.4	26.8
+1172	148.2	1.27
+780	123.1	0.691`;
 const SAMPLE_NAT=`D	W	PPV
 182	49.4	2.66
 433	8.4	0.41
@@ -1372,7 +1394,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let svT=null;function saveLater(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}},600)}
 $('stSave').addEventListener('click',()=>{const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;saveFile(`estudio_ley_vibraciones_${ds}.json`,JSON.stringify(getState(),null,1))});
 $('stIn').addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{setState(JSON.parse(t));$('tbMsg').textContent='Estudio abierto: '+fl.name}).catch(err=>{$('tbMsg').textContent='No se pudo abrir: '+err.message}).finally(()=>{e.target.value=''})});
-$('stReset').addEventListener('click',()=>{try{localStorage.removeItem(SKEY)}catch(_){}wdUser=false;$('stReset').hidden=true;$('exNat').click();$('tbMsg').textContent='Ejemplo cargado.'});
+$('stReset').addEventListener('click',()=>{try{localStorage.removeItem(SKEY)}catch(_){}wdUser=false;$('stReset').hidden=true;$('exT10').click();$('tbMsg').textContent='Ejemplo cargado.'});
 
 let tm=null;
 function run(){$('ncV').textContent=fmt(+$('nc').value*100,0)+' %';$('cobV').textContent=fmt(+$('cob').value*100,1)+' %';$('freeBox').hidden=$('beta').value!=='free';
@@ -1386,6 +1408,7 @@ const later=()=>{clearTimeout(tm);tm=setTimeout(run,120)};
 $('apply').addEventListener('click',run);
 $('data').addEventListener('input',()=>{EXCL.clear();TRUE=null});
 $('data').addEventListener('change',later);
+$('exT10').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_T10;$('fmt').value='nat';$('beta').value='0.5';run()});
 $('exNat').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_NAT;$('fmt').value='nat';$('beta').value='0.5';run()});
 $('exLog').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_LOG;$('fmt').value='log';$('beta').value='0.5';$('plim').value=10;$('dIn').value=50;$('wIn').value=20;run()});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{EXCL.clear();TRUE=null;$('data').value=t;run()})});
@@ -1397,7 +1420,7 @@ const ro3=new ResizeObserver(()=>{if(R)need()});ro3.observe($('ndf'));
 // gancho de solo lectura para pruebas automáticas
 window.__ley={get R(){return R},get simLast(){return simLast},get needData(){return needData},get EXCL(){return[...EXCL]},get TRUE(){return TRUE},solve:(w,t)=>solve(w,t),run,getState,setState,kgF};
 {let st=null;try{st=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(_){}
- if(st){try{setState(st);$('tbMsg').textContent='Recuperado tu último estudio'+(st.guardado?' ('+st.guardado+')':'')+'.';$('stReset').hidden=false}catch(_){$('data').value=SAMPLE_NAT;run()}}else{$('data').value=SAMPLE_NAT;run()}}
+ if(st){try{setState(st);$('tbMsg').textContent='Recuperado tu último estudio'+(st.guardado?' ('+st.guardado+')':'')+'.';$('stReset').hidden=false}catch(_){$('data').value=SAMPLE_T10;run()}}else{$('data').value=SAMPLE_T10;run()}}
 }
 </script>
 </body>
