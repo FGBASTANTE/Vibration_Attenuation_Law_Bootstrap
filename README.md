@@ -187,7 +187,7 @@ Genera datos con una ley conocida para practicar.
    - la **distancia mínima** para una carga dada;
    - una tabla de cargas máximas a varias distancias para el PPV límite, su mitad y su doble.
 
-La carga es la **cooperante**: la suma de las cargas que detonan dentro de la misma **ventana de tiempo**. La ventana se fija en milisegundos. El valor por defecto, 8 ms, es solo un ejemplo: debe ajustarse al criterio o la normativa aplicable.
+La carga es la **operante** (o máxima instantánea, en la terminología de la norma UNE 22381): la suma de las cargas que detonan dentro de la misma **ventana de tiempo**. La ventana se fija en milisegundos. El valor por defecto, 8 ms, es solo un ejemplo: debe ajustarse al criterio o la normativa aplicable.
 
 ### Carga máxima frente a distancia
 
