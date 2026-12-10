@@ -29,6 +29,12 @@ p{margin:0 0 10px}
 .law{font-size:clamp(20px,2.4vw,28px);font-weight:600;color:var(--pr);white-space:nowrap;overflow-x:auto}
 .law sup{font-size:.62em}
 .sub{color:var(--mu);max-width:70ch}
+h1.ctr{text-align:center}
+.cred{text-align:center;color:var(--mu);font-size:15px;margin:10px auto 18px;max-width:70ch;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.cred .logo{display:block;margin:14px auto 10px}
+.cred b{color:var(--ink)}
+.cred a{color:var(--pr);white-space:nowrap}
+.cred p{margin:0 0 6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);margin-top:16px}
 .kpis div{background:var(--bg);padding:10px 12px}
 .kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -108,7 +114,13 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
 <body>
 <header class="band" style="padding-bottom:10px">
  <div class="wrap">
-  <h1>Ley de propagación de vibraciones en el terreno</h1>
+  <h1 class="ctr">Ley de propagación de vibraciones en el terreno</h1>
+  <div class="cred">
+   <svg class="logo" width="88" height="88" role="img" aria-label="Icono de la app: onda amortiguada" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b4f8a"/><polyline points="8.0,32.0 8.5,28.1 9.0,24.6 9.4,21.5 9.9,19.0 10.4,17.2 10.9,16.0 11.4,15.5 11.8,15.8 12.3,16.6 12.8,18.0 13.3,20.0 13.8,22.2 14.2,24.8 14.7,27.5 15.2,30.3 15.7,33.0 16.2,35.5 16.6,37.8 17.1,39.7 17.6,41.2 18.1,42.2 18.6,42.8 19.0,43.0 19.5,42.6 20.0,41.9 20.5,40.9 21.0,39.5 21.4,37.9 21.9,36.1 22.4,34.3 22.9,32.4 23.4,30.7 23.8,29.1 24.3,27.7 24.8,26.5 25.3,25.6 25.8,25.0 26.2,24.7 26.7,24.7 27.2,25.1 27.7,25.6 28.2,26.4 28.6,27.4 29.1,28.5 29.6,29.7 30.1,30.9 30.6,32.1 31.0,33.3 31.5,34.3 32.0,35.2 32.5,35.9 33.0,36.4 33.4,36.8 33.9,36.9 34.4,36.8 34.9,36.5 35.4,36.1 35.8,35.5 36.3,34.8 36.8,34.0 37.3,33.2 37.8,32.4 38.2,31.6 38.7,30.9 39.2,30.2 39.7,29.7 40.2,29.2 40.6,28.9 41.1,28.8 41.6,28.8 42.1,28.9 42.6,29.1 43.0,29.4 43.5,29.8 44.0,30.3 44.5,30.9 45.0,31.4 45.4,31.9 45.9,32.4 46.4,32.9 46.9,33.3 47.4,33.7 47.8,33.9 48.3,34.1 48.8,34.2 49.3,34.1 49.8,34.0 50.2,33.9 50.7,33.6 51.2,33.3 51.7,33.0 52.2,32.6 52.6,32.3 53.1,31.9 53.6,31.6 54.1,31.3 54.6,31.0 55.0,30.8 55.5,30.7 56.0,30.6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="32" r="5" fill="#ff5c69"/></svg>
+   <p><b>Herramienta docente y de investigación</b> · límites de predicción y de tolerancia · teoría normal · bootstrap-t · carga máxima por ventana de tiempo</p>
+   <p>Fernando García Bastante · <a href="https://orcid.org/0000-0003-1974-1549" target="_blank" rel="noopener">ORCID 0000-0003-1974-1549</a><br>
+   CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía</p>
+  </div>
   <div class="law" id="law">PPV = K · (D / W<sup>β</sup>)<sup>−α</sup></div>
   <div class="warnbox" id="warns" hidden></div>
   <p class="sub" id="finding">Ajuste por mínimos cuadrados en escala log-log, con límites superiores de predicción y de tolerancia, por teoría normal y por bootstrap.</p>
