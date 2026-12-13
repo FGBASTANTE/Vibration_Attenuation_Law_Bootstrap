@@ -87,7 +87,7 @@ async def main():
     I=rng.integers(0,n,(Bq,n));X=x[I];Y=y[I];Xm=X.mean(1,keepdims=True);bb=((X-Xm)*(Y-Y.mean(1,keepdims=True))).sum(1)/((X-Xm)**2).sum(1);ab=Y.mean(1)-bb*Xm[:,0]
     sb=np.sqrt(((Y-ab[:,None]-bb[:,None]*X)**2).sum(1)/(n-2))
     hh=1/n+(x-r['xm'])**2/r['sxx'];mr=r['r']/np.sqrt(1-hh);mr-=mr.mean()
-    await S(pg,SAMPLE,**{**base,'B':'5000'})
+    await S(pg,SAMPLE,**{**base,'B':'2000'})
     worst=0;det=[]
     for xx in [r['xm'],x.min(),x.max()]:
         yh=r['a']+r['b']*xx;kt=np.quantile((yh+z*r['s']-(ab+bb*xx))/sb,0.95);refT=kt*r['s']
@@ -95,8 +95,8 @@ async def main():
         aT=await band(pg,xx,'tolB')-yh;aP=await band(pg,xx,'predB')-yh
         worst=max(worst,abs(aT/refT-1),abs(aP/refP-1));det.append(f'tol {aT:.3f}/{refT:.3f} pred {aP:.3f}/{refP:.3f}')
     check('C5','Bootstrap de la app frente a referencia Python (B=20000): diferencia de margen < 5 %',worst<0.05,'; '.join(det))
-    a1=await band(pg,r['xm'],'tolB');await S(pg,SAMPLE,**{**base,'B':'5000'});a2=await band(pg,r['xm'],'tolB')
-    await S(pg,SAMPLE,**{**base,'B':'5000','seed':'2'});a3=await band(pg,r['xm'],'tolB')
+    a1=await band(pg,r['xm'],'tolB');await S(pg,SAMPLE,**{**base,'B':'2000'});a2=await band(pg,r['xm'],'tolB')
+    await S(pg,SAMPLE,**{**base,'B':'2000','seed':'2'});a3=await band(pg,r['xm'],'tolB')
     check('C6','Misma semilla: resultado idéntico; otra semilla: diferencia pequeña',a1==a2 and abs(a3-a1)<0.02,f'{a1:.5f} {a2:.5f} {a3:.5f}')
     await S(pg,REPO,**{**base,'fmt':'log'});F=await fit(pg)
     d=[abs((await band(pg,v,'tolB')-await band(pg,v,'mean'))/(await band(pg,v,'tolN')-await band(pg,v,'mean'))-1) for v in [F['xmin'],F['xm'],F['xmax']]]
@@ -180,13 +180,13 @@ async def main():
     est=np.array(est);mn=est.mean(0);se=est.std(0,ddof=1)/math.sqrt(len(est))
     check('I1','Generador + ajuste: K, α y β medios recuperan la ley real (40 semillas)',abs(mn[0]-math.log10(1400))<3*se[0] and abs(mn[1]-1.55)<3*se[1] and abs(mn[2]-0.45)<3*se[2]+0.01,f'log K {mn[0]:.3f}±{se[0]:.3f} (3,146) · α {mn[1]:.3f}±{se[1]:.3f} · β {mn[2]:.3f}±{se[2]:.3f}')
     for et,lab in [('t3','t3'),('out','atípicos')]:
-        await pg.evaluate(f"()=>{{const s=(i,v)=>document.getElementById(i).value=v;s('gN','5000');s('gE','{et}');s('gF','log');s('gSeed','5');s('gS','0.2')}}")
+        await pg.evaluate(f"()=>{{const s=(i,v)=>document.getElementById(i).value=v;s('gN','1000');s('gE','{et}');s('gF','log');s('gSeed','5');s('gS','0.2')}}")
         await S(pg,SAMPLE,**{**base,'B':'100'});await pg.click('#gGo');await pg.click('#cfmGen button.pri');await pg.wait_for_timeout(800)
         F=await fit(pg);d=await pg.evaluate("()=>document.getElementById('data').value")
         arr=np.array([list(map(float,l.split('\t'))) for l in d.splitlines()[1:]]);e=arr[:,1]-(math.log10(1400)-1.55*arr[:,0])
         if et=='t3':check('I2','Error t de Student: desviación típica ≈ σ y colas pesadas',abs(e.std()-0.2)<0.02 and st.kurtosis(e)>2,f'sd={e.std():.3f} curtosis={st.kurtosis(e):.1f}')
         else:
-            frac=np.mean(e>0.2*2.0);check('I3','5 % de atípicos +3σ (esperado ≈0,050 por encima de 2,25σ)',abs(np.mean(e>0.45)-0.050)<0.01,f'proporción e>0,45: {np.mean(e>0.45):.3f} (normal pura daría ≈0,012)')
+            frac=np.mean(e>0.2*2.0);check('I3','5 % de atípicos +3σ (esperado ≈0,050 por encima de 2,25σ)',abs(np.mean(e>0.45)-0.050)<3*math.sqrt(0.05*0.95/len(e)),f'proporción e>0,45: {np.mean(e>0.45):.3f} ± {3*math.sqrt(0.05*0.95/len(e)):.3f} con n={len(e)} (normal pura daría ≈0,012)')
     t0=time.time();await S(pg,SAMPLE,**base);t1=time.time()
     # undo
     before=await pg.evaluate("()=>document.getElementById('data').value")
@@ -220,11 +220,11 @@ async def main():
     await pg.reload();await pg.wait_for_timeout(1500);st3=await pg.evaluate("()=>{const o=__ley.getState();delete o.guardado;return o}")
     check('J7','Autoguardado: tras recargar se recupera el estudio',st3['data']==st1['data'] and st3['f']['betaV']=='0.42')
     # ---------- K. Robustez y sentido común ----------
-    big=np.random.default_rng(1);D5=10**big.uniform(1.3,2.7,5000);W5=big.uniform(5,120,5000);P5=10**(3.146-1.55*(np.log10(D5)-0.5*np.log10(W5))+big.normal(0,0.2,5000))
+    big=np.random.default_rng(1);D5=10**big.uniform(1.3,2.7,1000);W5=big.uniform(5,120,1000);P5=10**(3.146-1.55*(np.log10(D5)-0.5*np.log10(W5))+big.normal(0,0.2,1000))
     t0=time.time();await S(pg,mk(D5,W5,P5),**base);dt=time.time()-t0
-    check('K1','n=5000: cálculo completo en menos de 3 s',dt<3,f'{dt:.2f} s')
+    check('K1','n=1000 (máximo), B=1000: cálculo completo en menos de 3 s',dt<3,f'{dt:.2f} s')
     await S(pg,SAMPLE,**{**base,'nc':'0.5','cob':'0.5','B':'100'});F=await fit(pg)
-    check('K2','Extremos nc=50 %, cobertura=50 %, B=100: sin errores ni NaN',F is not None and np.isfinite(await band(pg,F['xm'],'tolN')))
+    check('K2','Extremos nc=50 %, cobertura=50 %, B=100 (se recorta a 200): sin errores ni NaN',F is not None and np.isfinite(await band(pg,F['xm'],'tolN')))
     await S(pg,SAMPLE,**{**base,'beta':'free','betaV':'0'});F=await fit(pg);wo=await txt(pg,'#wOut')
     check('K3','β libre = 0: se respeta o se avisa (no se cambia en silencio a 0,5)',abs(F['beta'])<1e-12 or 'β libre' in await pg.evaluate("()=>document.getElementById('warns').innerText"),f"β usado={F['beta']} · W máx={wo}")
     dup='D\tW\tPPV\n'+'\n'.join('\t'.join(map(str,r_)) for r_ in rows+rows)
@@ -244,6 +244,53 @@ async def main():
     check('K9','n=5: límites finitos (bootstrap sin réplicas degeneradas) y aviso de pocos datos',all(np.isfinite(v)) and 'Solo 5' in m and 'teoría normal' in m,str(np.round(v,3)))
     await S(pg,mk(Dv*0.001,Wv,Pv),**base);m=await pg.evaluate("()=>document.getElementById('warns').innerText")
     check('K10','Unidades raras (D en km): sigue funcionando y el aviso de α no salta sin motivo','α' not in m,m)
+    # ---------- L. Límites de cálculo ----------
+    W_=lambda:pg.evaluate("()=>document.getElementById('warns').hidden?'':document.getElementById('warns').innerText")
+    for Bv,exp,key in [('50000',2000,'máximo es 2000'),('50',200,'mínimo es 200')]:
+        await S(pg,SAMPLE,**{**base,'B':Bv});RB=await pg.evaluate("()=>__ley.R.B");m=await W_()
+        check('L1',f'B = {Bv}: se usa B = {exp} con aviso',RB==exp and key in m,f'B={RB} · {m[:90]}')
+    big2=np.random.default_rng(2);D6=10**big2.uniform(1.3,2.7,1001);W6=big2.uniform(5,120,1001);P6=10**(3.146-1.55*(np.log10(D6)-0.5*np.log10(W6))+big2.normal(0,0.2,1001))
+    t0=time.time();await S(pg,mk(D6[:1000],W6[:1000],P6[:1000]),**{**base,'B':'2000'});dt=time.time()-t0;F=await fit(pg);RB=await pg.evaluate("()=>__ley.R.B")
+    check('L2','n = 1000 y B = 2000 (máximos): cálculo completo en menos de 2 s',F is not None and F['n']==1000 and RB==2000 and dt<2,f'{dt:.2f} s')
+    await S(pg,mk(D6,W6,P6),**base);F=await fit(pg);m=await txt(pg,'#dmsg')
+    check('L4','n = 1001: no se calcula y se explica el máximo',F is None and 'máximo es 1000' in m,m[:120])
+    await S(pg,SAMPLE,**{**base,'B':'1500'})
+    q=await pg.evaluate("()=>{const R=__ley.R,xs=[R.xmin,R.f.xm,R.xmax];return{xs,ba:[...R.ba],bb:[...R.bb],bs:[...R.bs],s:R.f.s,z:R.z,a:R.f.a,b:R.f.b,nc:R.nc,t:xs.map(x=>R.band(x,'tolB'))}}")
+    ba,bb,bs=map(np.array,(q['ba'],q['bb'],q['bs']));err=0
+    for xx,tv in zip(q['xs'],q['t']):
+        yh=q['a']+q['b']*xx;ref=yh+np.quantile((yh+q['z']*q['s']-(ba+bb*xx))/bs,q['nc'])*q['s'];err=max(err,abs(ref-tv))
+    check('L5','Percentil por selección rápida idéntico a numpy.quantile',err<1e-12,f'dif. máx. {err:.1e}')
+    sv=await pg.evaluate("()=>{const R=__ley.R,t=Math.log10(20),a=__ley.solve('tolB',t),b=__ley.solve('tolB',t);return{a,b,v:R.band(a,'tolB')-t}}")
+    check('L6','Raíz de la curva memorizada: misma respuesta y residuo ≈ 0',sv['a']==sv['b'] and abs(sv['v'])<1e-9,str(sv))
+    await S(pg,SAMPLE,**base)
+    async def simtry(k_,n_,B_):
+        await pg.fill('#sk',k_);await pg.fill('#sn',n_);await pg.fill('#sB',B_);await pg.click('#simGo');await pg.wait_for_timeout(200)
+        return await txt(pg,'#simMsg')+' '+await txt(pg,'#simEst'),await txt(pg,'#simEst'),await txt(pg,'#simGo')
+    m,e,g=await simtry('50','','500');check('L7','Simulación con k = 50: no se ejecuta y se explica',  'No se simula' in m and 'entre 100' in m and g=='Simular',m)
+    m,e,g=await simtry('2000','1000','1000');check('L8','k · B · n por encima del máximo: no se ejecuta y propone k',  'supera el máximo' in m and 'k ≤' in m,m)
+    m,e,g=await simtry('500','3000','500');check('L9','n = 3000 en la simulación: fuera de rango',  'Tamaño n' in m,m)
+    m,e,g=await simtry('2000','','500');check('L10','Estimación de tiempo visible y botón «Detener» durante la simulación','Tiempo estimado' in e and g=='Detener',e)
+    await pg.click('#simGo');await pg.wait_for_timeout(300);m=await txt(pg,'#simMsg');g=await txt(pg,'#simGo')
+    check('L11','«Detener» cancela la simulación',  'detenida' in m and g=='Simular' and await pg.evaluate("()=>__ley.simLast===null"),m)
+    await pg.fill('#sk','500');await pg.fill('#sB','500')
+    await pg.evaluate("()=>{const s=(i,v)=>document.getElementById(i).value=v;s('gN','1001')}");await pg.click('#gGo')
+    if await pg.query_selector('#cfmGen button.pri'):await pg.click('#cfmGen button.pri')
+    await pg.wait_for_timeout(200);m=await txt(pg,'#gMsg');check('L12','Generador con 1001 puntos: rechazado con el rango permitido','5 a 1000' in m,m)
+    await pg.evaluate("()=>{document.getElementById('gN').value='40'}")
+    # ---------- L (cont.). Casilla «Superar los límites» ----------
+    check('L13','B por defecto = 2000 y casilla de límites ampliados desmarcada',await pg.evaluate("()=>document.getElementById('B').defaultValue==='2000'&&!document.getElementById('ext').defaultChecked"))
+    await pg.check('#ext');await pg.wait_for_timeout(400)
+    sync=await pg.evaluate("()=>document.getElementById('ext2').checked&&document.getElementById('B').max==='10000'")
+    await S(pg,mk(D6,W6,P6),**{**base,'B':'5000'});F=await fit(pg);RB=await pg.evaluate("()=>__ley.R&&__ley.R.B");m=await W_()
+    check('L14','Con la casilla: n = 1001 y B = 5000 se calculan, con aviso de precaución',sync and F is not None and F['n']==1001 and RB==5000 and 'Límites ampliados' in m,f'B={RB} · {m[:100]}')
+    st_=await pg.evaluate("()=>__ley.getState().ext");check('L15','El estado guardado incluye la casilla',st_ is True)
+    await S(pg,SAMPLE,**base)
+    m,e,g=await simtry('2000','1000','1000');check('L16','Con la casilla: k · B · n = 2·10⁹ supera el tope de 10⁹ y no se simula','1.000.000.000' in m and g=='Simular',m[:200])
+    await pg.fill('#sk','5000');await pg.fill('#sn','100');await pg.fill('#sB','1000');await pg.dispatch_event('#sB','input');e=await txt(pg,'#simEst')
+    check('L17','Con la casilla: k · B · n = 5·10⁸ se permite, con aviso de precaución y tiempo estimado','Límites ampliados' in e and 'Tiempo estimado' in e,e[:160])
+    await pg.uncheck('#ext2');await pg.wait_for_timeout(400);await S(pg,SAMPLE,**{**base,'B':'5000'});RB=await pg.evaluate("()=>__ley.R.B");m=await W_()
+    check('L18','Al desmarcar (desde la simulación) vuelven los límites normales',RB==2000 and not await pg.is_checked('#ext') and 'máximo es 2000' in m,f'B={RB}')
+    await pg.fill('#sk','500');await pg.fill('#sn','');await pg.fill('#sB','500')
     check('K8','Ningún error de JavaScript durante todas las pruebas',len(ERRS)==0,'; '.join(ERRS[:5]))
     await b.close()
   json.dump(RES,open(OUT/'results.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
