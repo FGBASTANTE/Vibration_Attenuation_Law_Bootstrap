@@ -1,10 +1,10 @@
 # Plan de pruebas y auditoría: Ley de propagación de vibraciones (HTML)
 
-Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html` en este repositorio (repetido el 7 de diciembre de 2026: 74 de 74).
+Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html` en este repositorio (repetido el 7 de diciembre de 2026: 74 de 74; ampliado el 13 de diciembre de 2026 con los límites de cálculo: 87 de 87).
 
 ## Resultado
 
-- **74 comprobaciones automáticas.** La primera pasada encontró **10 debilidades reales** (y algunos falsos fallos del propio test, ya corregidos). Tras las correcciones pasan **74 de 74**, sin ningún error de JavaScript.
+- **87 comprobaciones automáticas** (74 originales y 13 de límites de cálculo, sección L). La primera pasada encontró **10 debilidades reales** (y algunos falsos fallos del propio test, ya corregidos). Tras las correcciones pasan **74 de 74**, sin ningún error de JavaScript; con la sección L, **87 de 87**.
 - **Prueba aleatoria masiva:** 60 conjuntos de datos con n, σ, α, β, confianza y cobertura al azar. No apareció ninguna incoherencia. Sí se detectó una debilidad de método: **el bootstrap-t es inestable con n < 15**.
 - **Referencias de cálculo:** numpy/scipy para el ajuste y los límites normales, y un bootstrap independiente en Python con B = 20 000.
 
@@ -15,7 +15,7 @@ Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html`
 - **Comparación:** cada valor se compara con un cálculo de referencia independiente en Python.
 - **Ficheros en `validacion/pruebas/`:**
   - `harness.py`: utilidades comunes.
-  - `tests.py`: las 74 comprobaciones.
+  - `tests.py`: las 87 comprobaciones.
   - `fuzz.py`: la prueba aleatoria.
   - `salida/`: descargas de prueba y resultados (`results.json`, `fuzz.json`); se crea al ejecutar.
 
@@ -103,8 +103,8 @@ Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html`
 ### K. Robustez y sentido común (11)
 | Id | Qué se comprueba | Resultado |
 |---|---|---|
-| K1 | n = 5000 | OK (2,0 s) |
-| K2 | Extremos: confianza 50 %, cobertura 50 %, B = 100 | OK |
+| K1 | n = 5000 | OK (1,2 s; antes 2,0 s) |
+| K2 | Extremos: confianza 50 %, cobertura 50 %, B = 100 (se recorta a 200 con aviso) | OK |
 | K3 | β libre = 0 | **Fallaba** (se cambiaba a 0,5 en silencio). Ahora avisa |
 | K4 | Registros duplicados | **Fallaba** (sin aviso; inflan n y estrechan los límites). Ahora avisa |
 | K5–K6 | Ajuste pobre (R² < 0,5), α fuera de 1–2,5 o β poco habitual | Añadidos avisos |
@@ -112,6 +112,19 @@ Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html`
 | K9 | n = 5 | **Fallaba gravemente**: la página se colgaba. Algunas réplicas bootstrap con solo 2 puntos distintos daban s_b = 0 y un límite infinito, y el dibujo de ejes entraba en un bucle infinito. Corregido |
 | K10 | Unidades poco habituales (D en km) | OK |
 | K8 | Ningún error de JavaScript en toda la batería | OK (antes había errores con NaN) |
+
+### L. Límites de cálculo (13)
+| Id | Qué se comprueba | Resultado |
+|---|---|---|
+| L1 | B = 50 000 y B = 50: se usan 10 000 y 200, con aviso | OK |
+| L2 | n = 5000 y B = 10 000: B se limita a 2000 (B · n ≤ 10⁷), con aviso | OK |
+| L3 | n = 10 000 (máximo) y B = 1000: cálculo completo | OK (1,8 s) |
+| L4 | n = 10 001: no se calcula y se explica el máximo | OK |
+| L5 | El percentil por selección rápida es idéntico a `numpy.quantile` | OK (diferencia 0) |
+| L6 | La raíz memorizada de cada curva es estable y su residuo ≈ 0 | OK |
+| L7–L9 | Simulación con k = 50, con k · B · n excesivo o con n = 3000: no se lanza, se explica y se propone un k válido | OK |
+| L10–L11 | Estimación de tiempo visible; el botón *Detener* cancela la simulación | OK |
+| L12 | Generador con 10 001 puntos: rechazado con el rango permitido | OK |
 
 ## Debilidades encontradas y cómo quedan
 
@@ -124,6 +137,7 @@ Fecha: 6 de diciembre de 2026. Versión auditada y corregida: la de `index.html`
 7. **SVG** exportado con colores resueltos, compatible con editores vectoriales.
 8. **Autoguardado** también al cerrar la página.
 9. **Gráfico de registros necesarios** protegido frente a datos absurdos: muestra un mensaje en lugar de dibujar valores NaN.
+10. **Bloqueo del navegador con B grande** (13 de diciembre de 2026). Con B = 20 000 cada recálculo congelaba la página unos 20 s, porque la calculadora resolvía 54 veces cada curva y ordenaba las B réplicas en cada paso. Ahora cada raíz se memoriza y el percentil se obtiene por selección rápida. El resultado es idéntico y el cálculo, de 5 a 20 veces más rápido. Además hay límites de B, n y de la simulación (sección L).
 
 ## Limitaciones que siguen (no son errores)
 

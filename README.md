@@ -150,7 +150,7 @@ En el desplegable *¿Qué contiene el fichero?* se indica qué columnas trae la 
   - **Libre:** valor introducido por el usuario.
   - **Ajustado a los datos:** regresión múltiple; solo con el formato D, W, PPV.
 - **Nivel de confianza** (por defecto 95 %) y **cobertura** de la tolerancia (por defecto 90 %).
-- **Réplicas bootstrap B** (por defecto 1000) y **semilla**. Con la misma semilla se obtiene exactamente el mismo resultado.
+- **Réplicas bootstrap B** (por defecto 1000; de 200 a 10 000) y **semilla**. Con la misma semilla se obtiene exactamente el mismo resultado. Véanse los [límites de cálculo](#límites-de-cálculo).
 - **Todos los límites son unilaterales superiores**, como corresponde a un criterio de seguridad.
 
 ### Gráfico PPV frente a distancia escalada
@@ -212,6 +212,8 @@ El modelo ajustado (K, α, β y s) se toma **como si fuese la población real**.
 
 Sirve para comprobar en clase, con los datos de cada uno, que los métodos funcionan y para ver la diferencia entre ambos tipos de límite.
 
+Antes de pulsar *Simular* la app muestra el tiempo estimado; durante el cálculo, el tiempo que queda. El botón cambia a *Detener* para cancelarla. Si k, n o B se salen de los [límites de cálculo](#límites-de-cálculo), no se simula y se explica por qué.
+
 ### ¿Cuántos registros más necesito?
 
 ![Registros necesarios](docs/img/registros_necesarios.png)
@@ -244,6 +246,41 @@ Una tabla compara β = 1/2, β = 1/3 y β ajustado, con K, α, s, R² y AIC. El 
 La app se adapta a pantallas de móvil y al modo oscuro del sistema.
 
 <img src="docs/img/movil_oscuro.png" alt="Vista en móvil con modo oscuro" width="260">
+
+### Límites de cálculo
+
+Todo se calcula en el navegador. Para que la página no se bloquee, la app limita el tamaño de los cálculos. Si un valor se sale del rango, **lo explica en pantalla**: en el análisis usa el valor permitido más cercano y lo avisa; en la simulación no la lanza y propone cómo ajustarla.
+
+| Parámetro | Rango | Por qué |
+|---|---|---|
+| Registros válidos n | 4 a 10 000 | Con 5000 registros el límite de tolerancia ya está a un 1,5 % del de n → ∞, y con 10 000 a un 1 %. Más registros no cambian el resultado y vuelven lento el gráfico. |
+| Fichero de datos | hasta 2 MB | 10 000 registros D, W, PPV ocupan unos 200 kB. |
+| Réplicas bootstrap B | 200 a 10 000 | Precisión de los percentiles: ver la tabla siguiente. Con menos de 200, el percentil del 95 % se apoya en menos de 10 réplicas. |
+| B · n del análisis | ≤ 10 millones | Mantiene el recálculo en torno a 1 s. Con n = 5000 el máximo de B es 2000, y con n = 10 000 es 1000. |
+| Simulación: muestras k | 100 a 5000 | Error de simulación de la confianza (IC 95 %, en torno al 95 %): ±4,3 puntos con k = 100, ±1,9 con 500, ±1,0 con 2000 y ±0,6 con 5000. |
+| Simulación: tamaño n | 5 a 1000 | Con más registros los límites apenas cambian, y el coste crece con n. |
+| Simulación: réplicas B | 200 a 2000 | En la simulación el ruido de cada percentil se promedia entre las k muestras, así que basta un B moderado. |
+| Simulación: k · B · n | ≤ 100 millones | Hasta 1 min de cálculo en un ordenador medio. Por defecto (k = 500, B = 500, n = 36) son 9 millones, unos 3 s. |
+
+**Precisión del bootstrap según B.** Con el ejemplo D, W, PPV (n = 36, cobertura 90 %, confianza 95 %), se repitió el análisis con 40 semillas para cada B. La tabla da la desviación típica del límite de tolerancia bootstrap-t, en % del PPV, debida solo al azar del remuestreo:
+
+| B | 200 | 500 | 1000 | 2000 | 5000 | 10 000 |
+|---|---|---|---|---|---|---|
+| Centro de los datos | 2,2 % | 1,2 % | 1,1 % | 0,6 % | 0,4 % | 0,3 % |
+| Extremo de SD pequeñas | 3,1 % | 2,2 % | 1,8 % | 1,2 % | 0,7 % | 0,5 % |
+
+El efecto de tener solo 36 registros es mucho mayor: el límite de tolerancia queda un 20 % por encima del que se obtendría con n → ∞. Por eso B = 1000–2000 basta en la práctica y más de 10 000 no aporta nada. El límite de predicción bootstrap usa siempre 4000 combinaciones de réplica y residuo, con un ruido de alrededor del 1,2 %, sea cual sea B.
+
+**Coste medido** en un procesador Xeon de 2,1 GHz con Chrome (recálculo completo con gráficos, tablas y curvas):
+
+| n | B = 1000 | B = 5000 | B = 10 000 |
+|---|---|---|---|
+| 36 a 500 | 0,25 s | 0,3–0,5 s | 0,4–0,7 s |
+| 2000 | 0,4 s | 0,9 s | 1,7 s |
+| 5000 | 0,7 s | 2,1 s* | 3,7 s* |
+| 10 000 | 1,2 s | 3,9 s* | 6,9 s* |
+
+\* Combinaciones que la app ya no permite porque superan B · n = 10 millones. En la simulación, cada muestra cuesta unos 3 ms más el remuestreo: unos 6 ms con n = 30 y B = 500, 60 ms con n = 300 y B = 1000, y 0,6 s con n = 1000 y B = 1000. La memoria no es el factor limitante: con estos tamaños el tiempo de cálculo lo es mucho antes.
 
 ## Fundamento estadístico
 
@@ -349,14 +386,15 @@ Con teoría normal, se recalcula el límite de tolerancia para un n mayor manten
 
 ### Pruebas automáticas de la app
 
-En [`validacion/pruebas/`](validacion/pruebas/) hay **74 comprobaciones automáticas**. Manejan la app en Chrome sin interfaz (Playwright) como lo haría un usuario y comparan cada resultado con un cálculo de referencia independiente en Python (numpy/scipy). Cubren:
+En [`validacion/pruebas/`](validacion/pruebas/) hay **87 comprobaciones automáticas**. Manejan la app en Chrome sin interfaz (Playwright) como lo haría un usuario y comparan cada resultado con un cálculo de referencia independiente en Python (numpy/scipy). Cubren:
 
 - entrada de datos en todos los formatos y separadores;
 - ajuste con todos los β y cambios de unidades;
 - límites normales y bootstrap, este último frente a una referencia con B = 20 000;
 - calculadora, curvas W–D, verificación por simulación y registros necesarios;
 - atípicos, generador, exportaciones, estudios y autoguardado;
-- robustez y sentido común: n = 5, n = 5000, duplicados, β extremos y pantallas de 360 px.
+- robustez y sentido común: n = 5, n = 5000, duplicados, β extremos y pantallas de 360 px;
+- límites de cálculo: B, n, fichero, simulación (k, n, B y k · B · n), botón *Detener* y exactitud de los percentiles.
 
 Una **prueba aleatoria** ([`fuzz.py`](validacion/pruebas/fuzz.py)) analiza además 60 conjuntos de datos con parámetros al azar en busca de incoherencias. El informe completo está en [`informe_pruebas.md`](validacion/pruebas/informe_pruebas.md).
 
@@ -445,7 +483,7 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
   - mínimos cuadrados simple y múltiple;
   - cuantiles;
   - generador pseudoaleatorio con semilla (mulberry32), para que los resultados sean reproducibles.
-- **Rendimiento:** con B = 1000, un ajuste completo tarda una fracción de segundo; con n = 5000, unos 2 s.
+- **Rendimiento:** con B = 1000, un ajuste completo tarda unos 0,25 s; con n = 10 000, algo más de 1 s. Los percentiles se calculan por selección rápida (O(n), mismo resultado que ordenar) y las raíces de cada curva se memorizan. Véanse los [límites de cálculo](#límites-de-cálculo).
 - **Para pruebas:** la página expone un gancho de solo lectura, `window.__ley`, con el estado interno del cálculo.
 - **Navegadores:** probada en Chrome. Usa funciones CSS recientes (`color-mix`), disponibles en las versiones actuales de Chrome, Edge, Firefox y Safari.
 
