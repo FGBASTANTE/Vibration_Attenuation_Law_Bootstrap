@@ -249,6 +249,17 @@ La app se adapta a pantallas de móvil y al modo oscuro del sistema.
 
 ### Límites de cálculo
 
+> **Rama `x10` (experimental).** En esta rama todos los máximos de `main` están multiplicados por 10. El resto de esta sección describe los límites de `main`, que siguen siendo los recomendados.
+>
+> | Parámetro | Normal (x10) | Ampliado (x10) |
+> |---|---|---|
+> | Registros n (análisis y simulación) | 10 000 | 100 000 |
+> | Fichero | 10 MB | 20 MB |
+> | Réplicas B (análisis y simulación) | 20 000 | 100 000 |
+> | B · n del análisis | ≤ 20 millones (≈1,5 s) | ≤ 1000 millones (≈1 min con la página bloqueada) |
+> | Muestras k | 20 000 | 100 000 |
+> | k · B · n de la simulación | ≤ 1000 millones (10 min o más) | ≤ 10 000 millones (varias horas) |
+
 Todo se calcula en el navegador. Para que la página no se bloquee, la app limita el tamaño de los cálculos. Si un valor se sale del rango, **lo explica en pantalla**: en el análisis usa el valor permitido más cercano y lo avisa; en la simulación no la lanza y propone cómo ajustarla.
 
 Los valores por defecto son los recomendados: **B = 2000** en el análisis y **k = 500, B = 500** en la simulación.
