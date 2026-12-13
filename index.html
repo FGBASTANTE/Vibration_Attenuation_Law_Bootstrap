@@ -1065,7 +1065,7 @@ function compute(){
  const xb=new Float64Array(n),yb=new Float64Array(n),ub=new Float64Array(n),wb=new Float64Array(n);
  for(let k=0;k<B;k++){for(let i=0;i<n;i++){const j=Math.floor(rnd()*n);xb[i]=x[j];yb[i]=y[j];if(f3){ub[i]=lD[j];wb[i]=lW[j]}}
   const g=ols(xb,yb);if(!(g.sxx>1e-12&&g.s>1e-12)){k--;continue}ba[k]=g.a;bb[k]=g.b;bs[k]=g.s;if(f3){const g3=ols3(ub,wb,yb);if(g3&&Number.isFinite(g3.beta))bbeta.push(g3.beta)}}
- const M=4000,pb=new Int32Array(M),pj=new Int32Array(M);for(let i=0;i<M;i++){pb[i]=Math.floor(rnd()*B);pj[i]=Math.floor(rnd()*n)}
+ const M=Math.max(4000,5*B),pb=new Int32Array(M),pj=new Int32Array(M);for(let i=0;i<M;i++){pb[i]=Math.floor(rnd()*B);pj[i]=Math.floor(rnd()*n)}
  const tq=qt(nc,n-2);
  const band=(xx,which)=>{const yh=f.a+f.b*xx,h0=1/n+(xx-f.xm)**2/f.sxx;
   if(which==='mean')return yh;
