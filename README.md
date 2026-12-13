@@ -449,7 +449,7 @@ playwright install chromium          # o usa tu Chrome: export CHROME=/ruta/a/ch
 
 # Pruebas de la app (unos minutos)
 cd validacion/pruebas
-python tests.py                      # 74 comprobaciones; resultados en salida/results.json
+python tests.py                      # 92 comprobaciones; resultados en salida/results.json
 python fuzz.py                       # prueba aleatoria
 
 # Simulación de la confianza real (larga: 2000 simulaciones por n)
@@ -495,6 +495,8 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
 ├── index.html                  ← la aplicación (un solo fichero, ~100 KB)
 ├── README.md
 ├── CITATION.cff                ← datos para citar el repositorio
+├── CLAUDE.md                   ← convenciones del proyecto para Claude y colaboradores
+├── .github/workflows/          ← pruebas automáticas en cada pull request (GitHub Actions)
 ├── LICENSE                     ← MIT
 ├── ejemplos/
 │   ├── ejemplo_tema10.txt      ← 20 registros (D, W, PPV) del ejemplo de los apuntes; se carga por defecto
@@ -502,7 +504,7 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
 │   └── data_simul.txt          ← 500 registros en log₁₀ (ejemplo de la versión anterior)
 ├── docs/img/                   ← logo y capturas de este README
 └── validacion/
-    ├── pruebas/                ← 74 pruebas automáticas (Playwright + numpy/scipy) e informe
+    ├── pruebas/                ← 92 pruebas automáticas (Playwright + numpy/scipy) e informe
     └── simulacion/             ← simulación de la confianza real, resultados y gráfico
 ```
 

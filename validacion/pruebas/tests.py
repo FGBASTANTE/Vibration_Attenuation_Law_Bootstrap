@@ -294,5 +294,8 @@ async def main():
     check('K8','Ningún error de JavaScript durante todas las pruebas',len(ERRS)==0,'; '.join(ERRS[:5]))
     await b.close()
   json.dump(RES,open(OUT/'results.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
-  print('TOTAL',len(RES),'OK',sum(r[2]=='OK' for r in RES),'FALLO',sum(r[2]=='FALLO' for r in RES))
-asyncio.run(main())
+  fallos=sum(r[2]=='FALLO' for r in RES)
+  print('TOTAL',len(RES),'OK',sum(r[2]=='OK' for r in RES),'FALLO',fallos)
+  return fallos
+# Código de salida 1 si alguna comprobación falla (lo usa la integración continua)
+sys.exit(1 if asyncio.run(main()) else 0)
