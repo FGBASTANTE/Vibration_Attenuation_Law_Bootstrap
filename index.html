@@ -179,10 +179,10 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
     <label for="cob">Cobertura (tolerancia): <b id="cobV"></b></label>
     <input id="cob" type="range" min="0.5" max="0.995" step="0.005" value="0.90">
     <div class="two">
-     <div><label for="B">Réplicas bootstrap</label><input id="B" type="number" min="200" max="10000" step="100" value="1000"></div>
+     <div><label for="B">Réplicas bootstrap</label><input id="B" type="number" min="200" max="2000" step="100" value="1000"></div>
      <div><label for="seed">Semilla</label><input id="seed" type="number" min="1" step="1" value="1"></div>
     </div>
-    <div class="note" id="Bnote">Réplicas: de 200 a 10 000; con muchos registros el máximo baja para que B · n no pase de 10 millones.</div>
+    <div class="note" id="Bnote">Réplicas: de 200 a 2000. Registros: hasta 1000.</div>
     <div class="note">Todos los límites son unilaterales superiores, como en el código original.</div>
    </div>
   </div>
@@ -201,7 +201,7 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
      <div><label for="gD1">D máx (m)</label><input id="gD1" type="number" step="any" min="0" value="500"></div>
      <div><label for="gW0">W mín (kg)</label><input id="gW0" type="number" step="any" min="0" value="5"></div>
      <div><label for="gW1">W máx (kg)</label><input id="gW1" type="number" step="any" min="0" value="120"></div>
-     <div><label for="gN">Número de puntos</label><input id="gN" type="number" min="5" max="10000" step="1" value="40"></div>
+     <div><label for="gN">Número de puntos</label><input id="gN" type="number" min="5" max="1000" step="1" value="40"></div>
      <div><label for="gE">Error</label><select id="gE"><option value="norm">Normal (PPV lognormal)</option><option value="t3">Cola pesada (t de Student, 3 g.l.)</option><option value="out">Normal + 5 % atípicos (+3σ)</option></select></div>
      <div><label for="gF">Formato generado</label><select id="gF"><option value="nat">D, W, PPV</option><option value="log">x = log₁₀ SD, y = log₁₀ PPV</option></select></div>
      <div><label for="gSeed">Semilla</label><input id="gSeed" type="number" min="1" step="1" value="7"></div>
@@ -281,7 +281,7 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
    <div class="hrow"><h2>Verificación por simulación</h2><span class="tools"><button class="mini" data-csv="sim">CSV</button></span></div>
    <p class="sub">El modelo ajustado (K, α, β y s) se toma como si fuese la población real. Se generan k muestras de n registros, cada una se analiza igual que tus datos y se comprueba si sus límites cubren de verdad a esa población.</p>
    <div class="two">
-    <div><label for="sk">Muestras k</label><input id="sk" type="number" min="100" max="5000" step="100" value="500"></div>
+    <div><label for="sk">Muestras k</label><input id="sk" type="number" min="100" max="2000" step="100" value="500"></div>
     <div><label for="sn">Tamaño n</label><input id="sn" type="number" min="5" max="1000" step="1" value=""></div>
    </div>
    <div class="two">
@@ -986,11 +986,10 @@ function quant(arr,p){const a=Float64Array.from(arr),n=a.length,h=(n-1)*p,i=Math
 // ---------- límites de cálculo (para no saturar el navegador) ----------
 // Medidos en un Xeon de 2,1 GHz con Chrome; véase el README («Límites de cálculo»).
 const LIM={
- nMax:10000,            // registros válidos en el análisis
- fileMB:2,              // tamaño máximo del fichero de datos
- bMin:200,bMax:10000,   // réplicas bootstrap del análisis
- bnMax:1e7,             // B · n máximo en el análisis (≈1 s)
- kMin:100,kMax:5000,    // muestras de la verificación por simulación
+ nMax:1000,             // registros válidos en el análisis
+ fileMB:1,              // tamaño máximo del fichero de datos
+ bMin:200,bMax:2000,    // réplicas bootstrap del análisis (B · n ≤ 2·10⁶: < 0,5 s)
+ kMin:100,kMax:2000,    // muestras de la verificación por simulación
  snMin:5,snMax:1000,    // tamaño n de cada muestra simulada
  sbMin:200,sbMax:2000,  // réplicas B por muestra simulada
  simWork:1e8            // k · B · n máximo en la simulación (≈1 min)
@@ -1000,8 +999,6 @@ const nfmt=v=>Math.round(v).toLocaleString('es-ES');
 function effB(raw,n){const v=Math.round(+raw);let B=Number.isFinite(v)&&v>0?v:1000,w='';
  if(B<LIM.bMin){w=`Réplicas bootstrap: el mínimo es ${nfmt(LIM.bMin)} (con menos el percentil es demasiado ruidoso); se usan ${nfmt(LIM.bMin)}.`;B=LIM.bMin}
  else if(B>LIM.bMax){w=`Réplicas bootstrap: el máximo es ${nfmt(LIM.bMax)} (más réplicas apenas cambian los límites y bloquean el navegador); se usan ${nfmt(LIM.bMax)}.`;B=LIM.bMax}
- const cap=Math.max(LIM.bMin,Math.floor(LIM.bnMax/n/100)*100);
- if(B>cap){w=`Con ${nfmt(n)} registros se limitan las réplicas bootstrap a ${nfmt(cap)} (B · n ≤ ${nfmt(LIM.bnMax)}) para no bloquear el navegador; con tantos datos el error de remuestreo ya es pequeño.`;B=cap}
  return{B,w}}
 
 function compute(){
@@ -1017,7 +1014,7 @@ function compute(){
  if(drop>=Math.max(2,0.25*p.rows.length)&&fsel!=='log'&&fsel!=='ln')warn.push('Muchas filas tienen valores ≤ 0: ¿están los datos en logaritmos? Elige ese formato.');
  if(fsel==='log'&&y.some(v=>v>5)||fsel==='ln'&&y.some(v=>v>11.5))warn.push('Hay valores de y demasiado grandes para ser logaritmos de PPV en mm/s: ¿elegiste bien el formato?');
  {const seen=new Set();let dup=0;for(let i=0;i<y.length;i++){const k=fsel==='nat'?D[i]+'|'+W[i]+'|'+y[i]:x[i]+'|'+y[i];if(seen.has(k))dup++;else seen.add(k)}if(dup)warn.push(`${dup} registros duplicados: si son repeticiones por error, eliminarlas; inflan n y estrechan los límites.`)}
- const nAll=y.length;if(nAll>LIM.nMax){$('dmsg').innerHTML=`<span class="warn">Hay ${nfmt(nAll)} registros válidos y el máximo es ${nfmt(LIM.nMax)}, para no bloquear el navegador. Usa una submuestra aleatoria o separa los datos (por zona, por campaña…).</span>`;$('warns').hidden=true;return null}
+ const nAll=y.length;if(nAll>LIM.nMax){$('dmsg').innerHTML=`<span class="warn">Hay ${nfmt(nAll)} registros válidos y el máximo es ${nfmt(LIM.nMax)}, para no bloquear el navegador. Con más registros el límite apenas cambia (con 1000 ya está a un 3 % del de n → ∞). Usa una submuestra aleatoria o separa los datos (por zona, por campaña…).</span>`;$('warns').hidden=true;return null}
  for(const i of [...EXCL])if(i>=nAll)EXCL.delete(i);
  const keep=[...Array(nAll).keys()].filter(i=>!EXCL.has(i)),all={D:D.slice(),W:W.slice(),y:y.slice(),x:x.slice()};
  if(EXCL.size){y=keep.map(i=>all.y[i]);if(col.fmt==='nat'){D=keep.map(i=>all.D[i]);W=keep.map(i=>all.W[i])}else x=keep.map(i=>all.x[i]);msg.push(EXCL.size+' excluidos')}
@@ -1461,7 +1458,7 @@ $('data').addEventListener('change',later);
 $('exT10').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_T10;$('fmt').value='nat';$('beta').value='0.5';run()});
 $('exNat').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_NAT;$('fmt').value='nat';$('beta').value='0.5';run()});
 $('exLog').addEventListener('click',()=>{EXCL.clear();TRUE=null;$('data').value=SAMPLE_LOG;$('fmt').value='log';$('beta').value='0.5';$('plim').value=10;$('dIn').value=50;$('wIn').value=20;run()});
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>LIM.fileMB*1048576){$('dmsg').innerHTML=`<span class="warn">El fichero ocupa ${fmt(f.size/1048576,1)} MB y el máximo es ${LIM.fileMB} MB (unos ${nfmt(LIM.nMax)} registros caben de sobra en menos). Usa una submuestra.</span>`;e.target.value='';return}f.text().then(t=>{EXCL.clear();TRUE=null;$('data').value=t;run()})});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>LIM.fileMB*1048576){$('dmsg').innerHTML=`<span class="warn">El fichero ocupa ${fmt(f.size/1048576,1)} MB y el máximo es ${LIM.fileMB} MB (${nfmt(LIM.nMax)} registros caben de sobra en mucho menos). Usa una submuestra.</span>`;e.target.value='';return}f.text().then(t=>{EXCL.clear();TRUE=null;$('data').value=t;run()})});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('copyMsg').textContent='Copiado.'}catch(_){$('out').select();$('copyMsg').textContent='No se pudo copiar automáticamente: el texto está seleccionado, usa Ctrl+C.'}});
 $('dl').addEventListener('click',()=>saveFile('curvas_ley_vibraciones.csv','\ufeff'+$('out').value,$('copyMsg')));
 const ro=new ResizeObserver(()=>{if(R){draw();diag()}});ro.observe($('chart'));ro.observe($('d1'));
