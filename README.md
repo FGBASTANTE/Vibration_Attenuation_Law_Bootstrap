@@ -150,7 +150,7 @@ En el desplegable *¿Qué contiene el fichero?* se indica qué columnas trae la 
   - **Libre:** valor introducido por el usuario.
   - **Ajustado a los datos:** regresión múltiple; solo con el formato D, W, PPV.
 - **Nivel de confianza** (por defecto 95 %) y **cobertura** de la tolerancia (por defecto 90 %).
-- **Réplicas bootstrap B** (por defecto 1000; de 200 a 2000) y **semilla**. Con la misma semilla se obtiene exactamente el mismo resultado. Véanse los [límites de cálculo](#límites-de-cálculo).
+- **Réplicas bootstrap B** (por defecto 2000; de 200 a 2000, o hasta 10 000 con límites ampliados) y **semilla**. Con la misma semilla se obtiene exactamente el mismo resultado. Véanse los [límites de cálculo](#límites-de-cálculo).
 - **Todos los límites son unilaterales superiores**, como corresponde a un criterio de seguridad.
 
 ### Gráfico PPV frente a distancia escalada
@@ -251,6 +251,8 @@ La app se adapta a pantallas de móvil y al modo oscuro del sistema.
 
 Todo se calcula en el navegador. Para que la página no se bloquee, la app limita el tamaño de los cálculos. Si un valor se sale del rango, **lo explica en pantalla**: en el análisis usa el valor permitido más cercano y lo avisa; en la simulación no la lanza y propone cómo ajustarla.
 
+Los valores por defecto son los recomendados: **B = 2000** en el análisis y **k = 500, B = 500** en la simulación.
+
 | Parámetro | Rango | Por qué |
 |---|---|---|
 | Registros válidos n | 4 a 1000 | Con 1000 registros el límite de tolerancia (cobertura 90 %, confianza 95 %, s = 0,2) ya está a un 3 % del de n → ∞; con 500, a un 5 %. Más registros apenas cambian el resultado. |
@@ -277,7 +279,20 @@ El efecto de tener solo 36 registros es mucho mayor: el límite de tolerancia qu
 | 36 a 500 | 0,25 s | 0,3 s |
 | 1000 | 0,8 s | 0,8 s |
 
-Con los máximos (n = 1000, B = 2000) el análisis completo tarda menos de 1 s. En la simulación, cada muestra cuesta unos 3 ms más el remuestreo: unos 6 ms con n = 30 y B = 500, 60 ms con n = 300 y B = 1000, y 0,6 s con n = 1000 y B = 1000. La memoria no es el factor limitante: con estos tamaños el tiempo de cálculo lo es mucho antes.
+Con los máximos (n = 1000, B = 2000) el análisis completo tarda menos de 1 s.
+
+**Superar los límites (avanzado).** La casilla del mismo nombre, en *Modelo* y en *Verificación por simulación* (las dos van sincronizadas y se guardan con el estudio), amplía los límites para quien necesite más, siempre con un aviso de precaución:
+
+| Parámetro | Normal | Ampliado |
+|---|---|---|
+| Registros n (análisis y simulación) | 1000 | 10 000 |
+| Fichero | 1 MB | 2 MB |
+| Réplicas B (análisis y simulación) | 2000 | 10 000 |
+| B · n del análisis | — | ≤ 100 millones (≈7 s) |
+| Muestras k | 2000 | 10 000 |
+| k · B · n de la simulación | ≤ 100 millones (≈1 min) | ≤ 1000 millones (15 min o más) |
+
+Con límites ampliados el análisis puede dejar la página sin responder varios segundos (el estudio se guarda solo, así que basta recargar si se bloquea). La simulación sigue troceada y se puede parar con *Detener*. En la simulación, cada muestra cuesta unos 3 ms más el remuestreo: unos 6 ms con n = 30 y B = 500, 60 ms con n = 300 y B = 1000, y 0,6 s con n = 1000 y B = 1000. La memoria no es el factor limitante: con estos tamaños el tiempo de cálculo lo es mucho antes.
 
 ## Fundamento estadístico
 
@@ -383,7 +398,7 @@ Con teoría normal, se recalcula el límite de tolerancia para un n mayor manten
 
 ### Pruebas automáticas de la app
 
-En [`validacion/pruebas/`](validacion/pruebas/) hay **86 comprobaciones automáticas**. Manejan la app en Chrome sin interfaz (Playwright) como lo haría un usuario y comparan cada resultado con un cálculo de referencia independiente en Python (numpy/scipy). Cubren:
+En [`validacion/pruebas/`](validacion/pruebas/) hay **92 comprobaciones automáticas**. Manejan la app en Chrome sin interfaz (Playwright) como lo haría un usuario y comparan cada resultado con un cálculo de referencia independiente en Python (numpy/scipy). Cubren:
 
 - entrada de datos en todos los formatos y separadores;
 - ajuste con todos los β y cambios de unidades;
@@ -391,7 +406,7 @@ En [`validacion/pruebas/`](validacion/pruebas/) hay **86 comprobaciones automát
 - calculadora, curvas W–D, verificación por simulación y registros necesarios;
 - atípicos, generador, exportaciones, estudios y autoguardado;
 - robustez y sentido común: n = 5, n = 1000, duplicados, β extremos y pantallas de 360 px;
-- límites de cálculo: B, n, fichero, simulación (k, n, B y k · B · n), botón *Detener* y exactitud de los percentiles.
+- límites de cálculo: B, n, fichero, simulación (k, n, B y k · B · n), botón *Detener*, casilla de límites ampliados y exactitud de los percentiles.
 
 Una **prueba aleatoria** ([`fuzz.py`](validacion/pruebas/fuzz.py)) analiza además 60 conjuntos de datos con parámetros al azar en busca de incoherencias. El informe completo está en [`informe_pruebas.md`](validacion/pruebas/informe_pruebas.md).
 
@@ -480,7 +495,7 @@ El código anterior sigue disponible en el historial de git del repositorio: el 
   - mínimos cuadrados simple y múltiple;
   - cuantiles;
   - generador pseudoaleatorio con semilla (mulberry32), para que los resultados sean reproducibles.
-- **Rendimiento:** con B = 1000, un ajuste completo tarda unos 0,25 s; con el máximo de n = 1000 y B = 2000, menos de 1 s. Los percentiles se calculan por selección rápida (O(n), mismo resultado que ordenar) y las raíces de cada curva se memorizan. Véanse los [límites de cálculo](#límites-de-cálculo).
+- **Rendimiento:** con B = 2000 y pocos registros, un ajuste completo tarda unos 0,3 s; con el máximo de n = 1000 y B = 2000, menos de 1 s. Los percentiles se calculan por selección rápida (O(n), mismo resultado que ordenar) y las raíces de cada curva se memorizan. Véanse los [límites de cálculo](#límites-de-cálculo).
 - **Para pruebas:** la página expone un gancho de solo lectura, `window.__ley`, con el estado interno del cálculo.
 - **Navegadores:** probada en Chrome. Usa funciones CSS recientes (`color-mix`), disponibles en las versiones actuales de Chrome, Edge, Firefox y Safari.
 

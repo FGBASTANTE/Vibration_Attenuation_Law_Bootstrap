@@ -179,10 +179,11 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
     <label for="cob">Cobertura (tolerancia): <b id="cobV"></b></label>
     <input id="cob" type="range" min="0.5" max="0.995" step="0.005" value="0.90">
     <div class="two">
-     <div><label for="B">Réplicas bootstrap</label><input id="B" type="number" min="200" max="2000" step="100" value="1000"></div>
+     <div><label for="B">Réplicas bootstrap</label><input id="B" type="number" min="200" max="2000" step="100" value="2000"></div>
      <div><label for="seed">Semilla</label><input id="seed" type="number" min="1" step="1" value="1"></div>
     </div>
     <div class="note" id="Bnote">Réplicas: de 200 a 2000. Registros: hasta 1000.</div>
+    <label class="chk"><input id="ext" type="checkbox"> Superar los límites (avanzado)</label>
     <div class="note">Todos los límites son unilaterales superiores, como en el código original.</div>
    </div>
   </div>
@@ -288,6 +289,7 @@ pre{overflow-x:auto;font-size:13px;background:var(--pn);padding:10px;border:1px 
     <div><label for="sB">Réplicas B por muestra</label><input id="sB" type="number" min="200" max="2000" step="100" value="500"></div>
     <div style="align-self:end"><button id="simGo" class="pri" style="width:100%">Simular</button></div>
    </div>
+   <label class="chk"><input id="ext2" type="checkbox"> Superar los límites (avanzado)</label>
    <div class="note" id="simEst" style="margin-top:6px"></div>
    <div class="bar"><i id="simBar"></i></div>
    <div class="note" id="simMsg">Con n igual al de los datos se usan sus mismas SD; con otro n, las SD se remuestrean de los datos.</div>
@@ -985,20 +987,29 @@ function quant(arr,p){const a=Float64Array.from(arr),n=a.length,h=(n-1)*p,i=Math
 
 // ---------- límites de cálculo (para no saturar el navegador) ----------
 // Medidos en un Xeon de 2,1 GHz con Chrome; véase el README («Límites de cálculo»).
-const LIM={
+// Límites normales y, con la casilla «Superar los límites», ampliados (con aviso de precaución).
+const LIM0={
  nMax:1000,             // registros válidos en el análisis
  fileMB:1,              // tamaño máximo del fichero de datos
- bMin:200,bMax:2000,    // réplicas bootstrap del análisis (B · n ≤ 2·10⁶: < 0,5 s)
+ bMin:200,bMax:2000,    // réplicas bootstrap del análisis (B · n ≤ 2·10⁶: < 1 s)
+ bnMax:Infinity,        // B · n máximo en el análisis (con los máximos normales no se alcanza)
  kMin:100,kMax:2000,    // muestras de la verificación por simulación
  snMin:5,snMax:1000,    // tamaño n de cada muestra simulada
  sbMin:200,sbMax:2000,  // réplicas B por muestra simulada
  simWork:1e8            // k · B · n máximo en la simulación (≈1 min)
-};
+},LIMX={...LIM0,nMax:10000,fileMB:2,bMax:10000,bnMax:1e8,kMax:10000,snMax:10000,sbMax:10000,simWork:1e9};
+let LIM=LIM0;
+const extOn=()=>$('ext').checked;
+function setExt(on){$('ext').checked=$('ext2').checked=on;LIM=on?LIMX:LIM0;
+ for(const [id,k] of [['B','bMax'],['gN','nMax'],['sk','kMax'],['sn','snMax'],['sB','sbMax']])$(id).max=LIM[k];
+ $('Bnote').textContent=on?'Límites ampliados: réplicas hasta 10 000 (B · n ≤ 100 millones) y registros hasta 10 000.':'Réplicas: de 200 a 2000. Registros: hasta 1000.'}
 const nfmt=v=>Math.round(v).toLocaleString('es-ES');
 // réplicas efectivas del análisis y aviso si se recortan
 function effB(raw,n){const v=Math.round(+raw);let B=Number.isFinite(v)&&v>0?v:1000,w='';
  if(B<LIM.bMin){w=`Réplicas bootstrap: el mínimo es ${nfmt(LIM.bMin)} (con menos el percentil es demasiado ruidoso); se usan ${nfmt(LIM.bMin)}.`;B=LIM.bMin}
  else if(B>LIM.bMax){w=`Réplicas bootstrap: el máximo es ${nfmt(LIM.bMax)} (más réplicas apenas cambian los límites y bloquean el navegador); se usan ${nfmt(LIM.bMax)}.`;B=LIM.bMax}
+ const cap=Math.max(LIM.bMin,Math.floor(LIM.bnMax/n/100)*100);
+ if(B>cap){w=`Con ${nfmt(n)} registros se limitan las réplicas bootstrap a ${nfmt(cap)} (B · n ≤ ${nfmt(LIM.bnMax)}).`;B=cap}
  return{B,w}}
 
 function compute(){
@@ -1014,7 +1025,7 @@ function compute(){
  if(drop>=Math.max(2,0.25*p.rows.length)&&fsel!=='log'&&fsel!=='ln')warn.push('Muchas filas tienen valores ≤ 0: ¿están los datos en logaritmos? Elige ese formato.');
  if(fsel==='log'&&y.some(v=>v>5)||fsel==='ln'&&y.some(v=>v>11.5))warn.push('Hay valores de y demasiado grandes para ser logaritmos de PPV en mm/s: ¿elegiste bien el formato?');
  {const seen=new Set();let dup=0;for(let i=0;i<y.length;i++){const k=fsel==='nat'?D[i]+'|'+W[i]+'|'+y[i]:x[i]+'|'+y[i];if(seen.has(k))dup++;else seen.add(k)}if(dup)warn.push(`${dup} registros duplicados: si son repeticiones por error, eliminarlas; inflan n y estrechan los límites.`)}
- const nAll=y.length;if(nAll>LIM.nMax){$('dmsg').innerHTML=`<span class="warn">Hay ${nfmt(nAll)} registros válidos y el máximo es ${nfmt(LIM.nMax)}, para no bloquear el navegador. Con más registros el límite apenas cambia (con 1000 ya está a un 3 % del de n → ∞). Usa una submuestra aleatoria o separa los datos (por zona, por campaña…).</span>`;$('warns').hidden=true;return null}
+ const nAll=y.length;if(nAll>LIM.nMax){$('dmsg').innerHTML=`<span class="warn">Hay ${nfmt(nAll)} registros válidos y el máximo es ${nfmt(LIM.nMax)}, para no bloquear el navegador. Con más registros el límite apenas cambia (con 1000 ya está a un 3 % del de n → ∞). Usa una submuestra aleatoria o separa los datos (por zona, por campaña…)${extOn()?'':', o activa «Superar los límites»'}.</span>`;$('warns').hidden=true;return null}
  for(const i of [...EXCL])if(i>=nAll)EXCL.delete(i);
  const keep=[...Array(nAll).keys()].filter(i=>!EXCL.has(i)),all={D:D.slice(),W:W.slice(),y:y.slice(),x:x.slice()};
  if(EXCL.size){y=keep.map(i=>all.y[i]);if(col.fmt==='nat'){D=keep.map(i=>all.D[i]);W=keep.map(i=>all.W[i])}else x=keep.map(i=>all.x[i]);msg.push(EXCL.size+' excluidos')}
@@ -1040,6 +1051,7 @@ function compute(){
  else if(-f.b<0.5||-f.b>3)warn.push(`α = ${fmt(-f.b,2)} está fuera del rango habitual (≈1–2,5): revisa unidades, formato o datos.`);
  if(f.r2<0.5)warn.push(`Ajuste pobre (R² = ${fmt(f.r2,2)}): los límites serán muy anchos.`);
  const EB=effB($('B').value,n);if(EB.w)warn.push(EB.w);
+ if(extOn())warn.push(`Límites ampliados: con muchos registros o réplicas el cálculo puede tardar varios segundos y la página no responderá mientras tanto${n*EB.B>2e6?` (B · n = ${nfmt(n*EB.B)}; tiempo estimado ${fsec(7e-8*n*EB.B+0.25)})`:''}. Si el navegador se bloquea, recarga la página: el estudio se guarda solo.`);
  if(n<15)warn.push(`Solo ${n} registros: los límites serán anchos y el bootstrap-t es inestable con tan pocos datos (puede dar márgenes varias veces mayores). Usa como curva de diseño la de teoría normal.`);
  msg.unshift(n+' registros · '+$('fmt').selectedOptions[0].text);
  $('dmsg').textContent=msg.join(' · ');$('warns').innerHTML=warn.map(w=>'<span>⚠ '+esc(w)+'</span>').join('');$('warns').hidden=!warn.length;
@@ -1231,15 +1243,16 @@ function simPars(){const n0=R?R.n:NaN,rd=(id,def)=>{const t=$(id).value.trim();r
  if(R)chk(n,LIM.snMin,LIM.snMax,'Tamaño n',n>LIM.snMax?(n===n0?'tus datos superan ese tamaño: escribe un n menor':'con más registros los límites apenas cambian'):'');
  chk(B,LIM.sbMin,LIM.sbMax,'Réplicas B','');
  const work=k*B*n;if(!e.length&&work>LIM.simWork){const km=Math.floor(LIM.simWork/(B*n)/100)*100;
-  e.push(`k · B · n = ${nfmt(work)} supera el máximo de ${nfmt(LIM.simWork)} (hasta ≈1 min de cálculo)`+(km>=LIM.kMin?`: con este n y este B usa k ≤ ${nfmt(km)}, o reduce B o n`:': reduce B o n'))}
+  e.push(`k · B · n = ${nfmt(work)} supera el máximo de ${nfmt(LIM.simWork)} (${extOn()?'unos 15 min o más':'hasta ≈1 min'} de cálculo)`+(km>=LIM.kMin?`: con este n y este B usa k ≤ ${nfmt(km)}, o reduce B o n`:': reduce B o n')+(extOn()?'':'; o activa «Superar los límites»'))}
  return{k,n,B,work,err:e}}
 // estimación orientativa del tiempo (medida en un Xeon de 2,1 GHz): ≈3 ms fijos por muestra más el
 // remuestreo, ≈0,1 µs por registro remuestreado, algo más con n grande (peor uso de la caché)
-const simSecs=(k,B,n)=>k*(0.003+(1e-7+6e-10*n)*B*n);
+const simSecs=(k,B,n)=>k*(0.003+(1e-7+6e-10*Math.min(n,2000))*B*n);
 const fsec=t=>t<1?'menos de 1 s':t<90?`≈${Math.round(t)} s`:`≈${fmt(t/60,1)} min`;
 function simEstimate(){const p=simPars();if(!R){$('simEst').textContent='';return}
- $('simEst').innerHTML=p.err.length?'<span class="warn">⚠ '+esc(p.err.join(' · '))+'.</span>':`Tiempo estimado: ${fsec(simSecs(p.k,p.B,p.n))} (orientativo; depende del ordenador). Límites: k ${nfmt(LIM.kMin)}–${nfmt(LIM.kMax)}, n ${LIM.snMin}–${nfmt(LIM.snMax)}, B ${LIM.sbMin}–${nfmt(LIM.sbMax)} y k · B · n ≤ ${nfmt(LIM.simWork)}.`}
+ $('simEst').innerHTML=p.err.length?'<span class="warn">⚠ '+esc(p.err.join(' · '))+'.</span>':(extOn()?`<span class="warn">⚠ Límites ampliados: la simulación puede tardar mucho y hacer que el ordenador vaya lento; se puede parar con «Detener».</span> `:'')+`Tiempo estimado: ${fsec(simSecs(p.k,p.B,p.n))} (orientativo; depende del ordenador). Límites: k ${nfmt(LIM.kMin)}–${nfmt(LIM.kMax)}, n ${LIM.snMin}–${nfmt(LIM.snMax)}, B ${LIM.sbMin}–${nfmt(LIM.sbMax)} y k · B · n ≤ ${nfmt(LIM.simWork)}.`}
 ['sk','sn','sB'].forEach(id=>$(id).addEventListener('input',simEstimate));
+['ext','ext2'].forEach(id=>$(id).addEventListener('change',e=>{setExt(e.target.checked);run()}));
 let simRun=false;
 function simulate(){
  if(!R)return;if(simRun){simTok++;simRun=false;$('simGo').textContent='Simular';$('simMsg').textContent='Simulación detenida.';$('simBar').style.width='0';return}
@@ -1432,9 +1445,9 @@ $('rep').addEventListener('click',async()=>{if(!R)return;const h=buildReport(),d
  const w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');if(!w)saveFile('informe_ley_vibraciones.html',h);else $('tbMsg').textContent='Informe abierto en otra pestaña: elige «Guardar como PDF» al imprimir.'});
 // estudio
 const FIELDS=['fmt','beta','betaV','nc','cob','B','seed','curve','plim','win','dIn','wIn','thr','wdm','d0','d1i','sk','sn','sB'],SKEY='leyVibraciones.estudio.v1';
-function getState(){const f={};FIELDS.forEach(id=>f[id]=$(id).value);return{app:'ley-vibraciones',version:1,guardado:new Date().toLocaleString('es-ES'),data:$('data').value,f,wdlog:$('wdlog').checked,wdUser,vis:{...vis},excl:[...EXCL],TRUE}}
+function getState(){const f={};FIELDS.forEach(id=>f[id]=$(id).value);return{app:'ley-vibraciones',version:1,guardado:new Date().toLocaleString('es-ES'),data:$('data').value,f,wdlog:$('wdlog').checked,ext:$('ext').checked,wdUser,vis:{...vis},excl:[...EXCL],TRUE}}
 function setState(o){if(!o||o.app!=='ley-vibraciones'||typeof o.data!=='string')throw new Error('no es un estudio de esta herramienta');
- $('data').value=o.data;TRUE=o.TRUE&&typeof o.TRUE.a==='number'?o.TRUE:null;EXCL.clear();(o.excl||[]).forEach(i=>Number.isInteger(i)&&EXCL.add(i));for(const id of FIELDS)if(o.f&&o.f[id]!=null&&$(id))$(id).value=String(o.f[id]);$('wdlog').checked=!!o.wdlog;wdUser=!!o.wdUser;
+ $('data').value=o.data;TRUE=o.TRUE&&typeof o.TRUE.a==='number'?o.TRUE:null;EXCL.clear();(o.excl||[]).forEach(i=>Number.isInteger(i)&&EXCL.add(i));for(const id of FIELDS)if(o.f&&o.f[id]!=null&&$(id))$(id).value=String(o.f[id]);$('wdlog').checked=!!o.wdlog;setExt(!!o.ext);wdUser=!!o.wdUser;
  if(o.vis)for(const k in vis)if(k in o.vis)vis[k]=!!o.vis[k];document.querySelectorAll('#legend input').forEach(c=>c.checked=vis[c.dataset.k]);run()}
 addEventListener('pagehide',()=>{try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{localStorage.setItem(SKEY,JSON.stringify(getState()))}catch(_){}});
