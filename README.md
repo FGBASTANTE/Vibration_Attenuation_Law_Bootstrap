@@ -281,7 +281,7 @@ Los valores por defecto son los recomendados: **B = 2000** en el análisis y **k
 | Centro de los datos | 2,2 % | 1,2 % | 1,1 % | 0,6 % | 0,4 % | 0,3 % |
 | Extremo de SD pequeñas | 3,1 % | 2,2 % | 1,8 % | 1,2 % | 0,7 % | 0,5 % |
 
-El efecto de tener solo 36 registros es mucho mayor: el límite de tolerancia queda un 20 % por encima del que se obtendría con n → ∞. Por eso B = 1000–2000 basta en la práctica. El límite de predicción bootstrap usa siempre 4000 combinaciones de réplica y residuo, con un ruido de alrededor del 1,2 %, sea cual sea B.
+El efecto de tener solo 36 registros es mucho mayor: el límite de tolerancia queda un 20 % por encima del que se obtendría con n → ∞. Por eso B = 1000–2000 basta en la práctica. El límite de predicción bootstrap usa siempre 4000 combinaciones de réplica y residuo, con un ruido de alrededor del 1,2 %, sea cual sea B (véase la explicación en [Bootstrap](#bootstrap)).
 
 **Coste medido** en un procesador Xeon de 2,1 GHz con Chrome (recálculo completo con gráficos, tablas y curvas):
 
@@ -353,6 +353,17 @@ Se hacen B réplicas **por pares**: se remuestrean registros (x, y) con reemplaz
 $$e^{\ast} = \big(\hat y(x) - \hat y_b(x)\big) + \tilde r_j,$$
 
 que suma la incertidumbre de la recta y la dispersión de un registro. Aquí $\tilde r_j = r_j/\sqrt{1-h_j}$ son los residuos corregidos por apalancamiento y centrados. El límite es $\hat y(x)$ más el percentil nc de $e^{\ast}$.
+
+**Cuántos $e^{\ast}$ se usan y por qué su ruido no depende de B.** Cada $e^{\ast}$ combina dos sorteos independientes: una réplica $b$ elegida al azar entre las B y un residuo $\tilde r_j$ elegido al azar entre los n. La app genera siempre $M = 4000$ de estas combinaciones, con la misma semilla para todas las distancias, y toma su percentil nc. Así el coste es fijo: el percentil se recalcula en cada punto de la curva y en cada paso de la búsqueda de la carga máxima.
+
+El error de Monte Carlo de ese percentil depende sobre todo de M, no de B:
+
+- La mayor parte de la variabilidad de $e^{\ast}$ viene del residuo, con varianza $s^2$. La de la recta, $\hat y - \hat y_b$, solo aporta del orden de $s^2 h$, donde $h \approx 1/n$ cerca del centro de los datos. Con B = 200 las réplicas ya describen bien ese término pequeño, y aumentar B apenas cambia la distribución de $e^{\ast}$.
+- Lo que fija la precisión del percentil es cuántos valores de $e^{\ast}$ se ordenan, M. El error típico de un percentil p estimado con M valores es aproximadamente $\sqrt{p(1-p)/M}/f(q_p)$, donde $f(q_p)$ es la densidad de $e^{\ast}$ en ese percentil.
+
+Con el ejemplo D, W, PPV (n = 36, s = 0,179, nc = 95 %), $e^{\ast}$ es casi normal con desviación típica de unos 0,18. La fórmula da un error típico de 0,006 en log₁₀ PPV, es decir, un **1,4 % del PPV**. Con 40 semillas se midió entre un 1,0 y un 1,3 % para todos los B, de 200 a 10 000 (tabla de [límites de cálculo](#límites-de-cálculo)). Para reducirlo a la mitad haría falta multiplicar M por 4. Es menos que el 20 % que separa el límite con 36 registros del de n → ∞, pero conviene saber que la predicción bootstrap tiene ese suelo de ruido.
+
+El límite de tolerancia bootstrap-t, en cambio, usa directamente los B valores $k_b$, uno por réplica, así que su ruido sí baja al aumentar B.
 
 **Tolerancia: bootstrap-t.** Buscamos un factor $k$ tal que $\hat y + k\ s$ supere el cuantil verdadero $\mu + z_p\sigma$ con probabilidad nc. En el «mundo bootstrap», la muestra hace de población, así que su cuantil verdadero es $\hat y + z_p s$. Cada réplica necesitaría el factor
 
